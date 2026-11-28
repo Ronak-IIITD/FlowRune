@@ -14,11 +14,17 @@ export default function Methodology() {
           scan.
         </p>
         <span className="tw-maturity">Experimental coverage</span>
+        <nav className="methods-index" aria-label="On this page">
+          <a href="#supported-rules">Supported rules</a>
+          <a href="#known-limitations">Known limitations</a>
+          <a href="#source-privacy">Source privacy</a>
+          <a href="#coverage-roadmap">Coverage roadmap</a>
+        </nav>
       </section>
 
       <div className="tw-methods-grid">
         <div className="tw-methods-column">
-          <section className="tw-method-card">
+          <section className="tw-method-card" id="supported-rules">
             <h2>Supported rules</h2>
             <div className="tw-table-scroll">
               <table>
@@ -113,7 +119,7 @@ export default function Methodology() {
               </dd>
             </dl>
           </section>
-          <section className="tw-method-card">
+          <section className="tw-method-card" id="known-limitations">
             <h2>Known limitations</h2>
             <p>
               A finding is a medium-confidence candidate for review. A scan with zero findings
@@ -147,7 +153,7 @@ export default function Methodology() {
           </section>
         </div>
         <aside className="tw-methods-column">
-          <section className="tw-method-card">
+          <section className="tw-method-card" id="source-privacy">
             <h2>Source privacy</h2>
             <p>
               Starting a scan sends the snippet to your local scanner. A disposable worker parses
@@ -158,7 +164,7 @@ export default function Methodology() {
               device.
             </p>
           </section>
-          <section className="tw-method-card">
+          <section className="tw-method-card" id="coverage-roadmap">
             <h2>Coverage roadmap</h2>
             <ol className="tw-roadmap">
               <li>

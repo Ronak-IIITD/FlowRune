@@ -441,3 +441,71 @@ button.scan-submit:hover:enabled {
     margin: 0 0 12px;
   }
 }
+
+/* Global scrollbar baseline; component geometry remains locally owned. */
+:root {
+  --scroll-thumb: var(--field-border);
+  --scroll-track: var(--bg);
+  --scroll-thumb-hover: var(--muted);
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  scroll-padding-top: 112px;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border: 2px solid var(--scroll-track);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:active {
+  background: var(--scroll-thumb-hover);
+}
+@media (forced-colors: active) {
+  * {
+    scrollbar-color: auto;
+  }
+}
+.workspace-heading {
+  position: relative;
+  padding-top: 12px;
+}
+.workspace-heading::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 2px;
+  background: var(--accent);
+}
+.workspace > .panel {
+  box-shadow: 0 3px 12px #0002, 0 14px 34px #0003;
+}
+.source-heading,
+.rs-heading {
+  background: linear-gradient(110deg, var(--surface), var(--panel) 75%);
+}
+.editor-tools {
+  border-bottom: 1px solid var(--line-soft);
+}
+button.scan-submit:focus-visible {
+  outline-offset: 3px;
+}
+.trust-strip {
+  border-left: 2px solid var(--accent);
+}
+@media (min-width: 1024px) {
+  .workspace {
+    gap: 20px;
+  }
+}

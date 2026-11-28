@@ -236,3 +236,9 @@ Map: apps/web/components/results.css
 Map: apps/web/components/Workspace.tsx
 
 Full: .impeccable/design-full.md (read a section when you need its detail)
+
+## Signal notebook refinement
+
+The landing hero now pairs the existing lighthouse atmosphere with an explicit, illustrated source-to-sink notebook. Its three stages use amber (source), mint (propagation), and coral (sink), and are labeled in text. The example is not a live scan. The sign-in page uses the same visual identity, while methodology and the workspace keep their task-first layouts. Motion is a short, one-time entrance for the public trace, and scan activity only animates while busy. Reduced-motion preferences disable these effects.
+
+Runtime token ownership remains in `apps/web/app/globals.css` and the existing editor theme. The scrollbar aliases `--scroll-thumb`, `--scroll-track`, and `--scroll-thumb-hover` derive from the established field-border, background, and muted tokens; there is no new color palette. Public illustration styling belongs to `public.css`, methodology/navigation to `navigation.css`, and finding presentation to `results.css`. Existing authentication, scan, export, and evidence-navigation behavior are not changed.

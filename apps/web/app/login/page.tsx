@@ -14,6 +14,10 @@ export default async function Login() {
     <main className="entry">
       <div className="entry-scene" aria-hidden="true">
         <Image src="/images/lighthouse.webp" fill unoptimized alt="" />
+        <div className="entry-scene-note">
+          <span>TraceWard / Local analysis</span>
+          <strong>Keep the evidence close.</strong>
+        </div>
       </div>
       <section className="entry-panel" aria-labelledby="entry-title">
         <div className="entry-content">
