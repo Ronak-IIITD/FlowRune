@@ -77,19 +77,20 @@
 .landing-scene::after {
   background:
     linear-gradient(0deg, #090d12 0, transparent 23%),
-    radial-gradient(ellipse at 72% 52%, #090f16d6, #090f1670 36%, transparent 66%);
+    linear-gradient(90deg, #090e14f2 0%, #090e14d9 42%, #090e1480 100%);
 }
 
 .landing-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
   grid-template-rows: 1fr auto;
+  column-gap: clamp(24px, 5vw, 80px);
   min-height: inherit;
   padding-top: 88px;
 }
 
 .landing-copy {
-  grid-column: 2;
+  grid-column: 1;
   align-self: center;
   padding: 22px 0 36px;
 }
@@ -415,13 +416,13 @@ button.entry-primary:hover:enabled {
 
 @media (max-width: 920px) {
   .landing-layout {
-    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   }
 }
 
 @media (max-width: 760px) {
   .landing-hero {
-    min-height: clamp(620px, 100svh, 900px);
+    min-height: 0;
   }
 
   .landing-layout,
@@ -437,7 +438,7 @@ button.entry-primary:hover:enabled {
   .landing-copy {
     grid-column: 1;
     align-self: end;
-    padding-bottom: clamp(32px, 8vh, 64px);
+    padding-bottom: 24px;
   }
 
   .landing-copy h1 {
@@ -449,7 +450,7 @@ button.entry-primary:hover:enabled {
   }
 
   .landing-scene::after {
-    background: linear-gradient(0deg, #090e14 0%, #090e14e6 27%, #090e14b0 52%, transparent 80%);
+    background: linear-gradient(0deg, #090e14 0%, #090e14de 45%, #090e14b0 100%);
   }
 
   .entry {
@@ -483,5 +484,170 @@ button.entry-primary:hover:enabled {
 @media (max-width: 640px) {
   .tw-header-landing {
     margin-bottom: -87px;
+  }
+}
+
+/* The public notebook: a deliberately illustrative, never live, evidence path. */
+.landing-copy h1 {
+  font-size: clamp(57px, 7.2vw, 110px);
+  overflow-wrap: anywhere;
+}
+.hero-trace {
+  position: relative;
+  align-self: center;
+  min-width: 0;
+  margin: 40px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  box-shadow: 0 24px 64px #0006;
+}
+.hero-trace figcaption,
+.hero-trace-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 14px 18px;
+  color: var(--muted);
+  font: 11px/1.5 var(--mono);
+}
+.hero-trace figcaption {
+  border-bottom: 1px solid var(--line);
+}
+.hero-trace figcaption span:first-child {
+  color: var(--text);
+}
+.hero-trace-footer {
+  border-top: 1px solid var(--line);
+}
+.hero-trace-footer span:last-child {
+  color: var(--amber);
+}
+.hero-trace-body {
+  padding: clamp(16px, 3vw, 32px);
+  background-image: radial-gradient(var(--line-soft) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.hero-path {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0 0 0 24px;
+  list-style: none;
+}
+.hero-path::before {
+  content: "";
+  position: absolute;
+  inset: 25px auto 25px 4px;
+  width: 2px;
+  background: linear-gradient(var(--amber), var(--accent), var(--high));
+}
+.hero-path li {
+  --stage: var(--accent);
+  position: relative;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+}
+.hero-path li[data-stage="source"] {
+  --stage: var(--amber);
+}
+.hero-path li[data-stage="sink"] {
+  --stage: var(--high);
+}
+.hero-path li::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: -25px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--stage);
+  box-shadow: 0 0 0 4px var(--panel);
+}
+.hero-stage {
+  font: 11px/1.5 var(--mono);
+  color: var(--stage);
+}
+.hero-path code {
+  font: 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.landing-coverage {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.landing-coverage .landing-trace {
+  margin-top: 16px;
+}
+.coverage-note {
+  margin-top: 16px;
+  color: var(--amber);
+  font: 11px/1.5 var(--mono);
+}
+.entry-panel {
+  background: radial-gradient(ellipse at 50% 0%, var(--surface), var(--bg) 70%);
+}
+.entry-content {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 24px 64px #0004;
+}
+.entry-scene-note {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  display: grid;
+  gap: 8px;
+  padding: clamp(20px, 5vw, 72px);
+  background: linear-gradient(transparent, #090e14ed);
+  color: var(--text);
+}
+.entry-scene-note span {
+  color: var(--accent);
+  font: 11px/1.5 var(--mono);
+}
+.entry-scene-note strong {
+  font-size: clamp(22px, 3vw, 44px);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  font-weight: 620;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-path li {
+    animation: landing-enter 420ms ease-out backwards;
+  }
+  .hero-path li:nth-child(2) {
+    animation-delay: 100ms;
+  }
+  .hero-path li:nth-child(3) {
+    animation-delay: 200ms;
+  }
+}
+@media (max-width: 760px) {
+  .landing-layout {
+    grid-template-rows: auto auto auto;
+  }
+  .landing-copy h1 {
+    font-size: clamp(49px, 12vw, 95px);
+  }
+  .hero-trace {
+    margin: 4px 0 28px;
+  }
+  .entry-panel {
+    padding: 24px 16px 40px;
   }
 }

@@ -25,6 +25,32 @@ export default function Home() {
               </Link>
             </div>
           </div>
+          <figure className="hero-trace" aria-label="Illustrative Java source-to-sink trace">
+            <figcaption>
+              <span>Trace notebook</span>
+              <span>Example · CWE-89</span>
+            </figcaption>
+            <div className="hero-trace-body">
+              <ol className="hero-path">
+                <li data-stage="source">
+                  <span className="hero-stage">Source · untrusted input</span>
+                  <code>request.getParameter(…)</code>
+                </li>
+                <li data-stage="flow">
+                  <span className="hero-stage">Propagation · string assembly</span>
+                  <code>String query = …</code>
+                </li>
+                <li data-stage="sink">
+                  <span className="hero-stage">Sink · database call</span>
+                  <code>statement.executeQuery(…)</code>
+                </li>
+              </ol>
+            </div>
+            <div className="hero-trace-footer">
+              <span>Illustrative evidence path</span>
+              <span>Review candidate</span>
+            </div>
+          </figure>
           <div className="landing-baseline">
             <p>
               <span /> Experimental coverage · CWE-89
@@ -46,20 +72,28 @@ export default function Home() {
             Try an example in the workspace <span aria-hidden="true">↗</span>
           </Link>
         </div>
-        <ol className="landing-trace" aria-label="Example Java trace">
-          <li>
-            <span>Source</span>
-            <code>request.getParameter(…)</code>
-          </li>
-          <li>
-            <span>Propagation</span>
-            <code>String query = …</code>
-          </li>
-          <li>
-            <span>Sink</span>
-            <code>statement.executeQuery(…)</code>
-          </li>
-        </ol>
+        <div className="landing-coverage">
+          <p className="public-kicker">Current language coverage</p>
+          <ul className="landing-trace" aria-label="Supported languages">
+            <li>
+              <span>Java</span>
+              <code>Servlet → JDBC</code>
+            </li>
+            <li>
+              <span>Python</span>
+              <code>Console / Flask → SQLite</code>
+            </li>
+            <li>
+              <span>JavaScript</span>
+              <code>Node.js → SQLite</code>
+            </li>
+            <li>
+              <span>TypeScript</span>
+              <code>Node.js → SQLite</code>
+            </li>
+          </ul>
+          <p className="coverage-note">Experimental rules · Partial coverage</p>
+        </div>
       </section>
     </main>
   );

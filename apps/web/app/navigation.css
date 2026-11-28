@@ -330,3 +330,62 @@
     transition: none;
   }
 }
+
+.tw-wordmark:hover .tw-mark {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+.tw-methods-hero {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+.methods-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 24px;
+}
+.methods-index a {
+  color: var(--secondary);
+  font-size: 13px;
+  text-decoration-color: var(--field-border);
+  text-underline-offset: 4px;
+}
+.methods-index a:hover {
+  color: var(--accent);
+}
+.tw-method-card {
+  min-width: 0;
+  scroll-margin-top: 24px;
+}
+.tw-method-card h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.tw-method-card h2::before {
+  content: "";
+  width: 3px;
+  height: 18px;
+  background: var(--accent);
+  border-radius: 2px;
+  flex: none;
+}
+.tw-method-card tbody tr:nth-child(odd) {
+  background: var(--surface);
+}
+.tw-method-card tbody tr:hover {
+  background: var(--raised);
+}
+.tw-method-steps dt {
+  color: var(--accent);
+}
+.tw-method-steps dt:first-of-type {
+  color: var(--amber);
+}
+.tw-method-steps dt:last-of-type {
+  color: var(--high);
+}
+.tw-method-card h3 {
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}

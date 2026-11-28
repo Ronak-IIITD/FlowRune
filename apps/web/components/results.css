@@ -488,3 +488,40 @@
 .rs-details > :is(p, pre, ul) {
   margin-block: 8px;
 }
+
+.rs-empty {
+  background-image: radial-gradient(var(--line-soft) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.rs-empty h3,
+.rs-empty ol {
+  background: var(--panel);
+}
+.rs-card[data-selected="true"] {
+  box-shadow: inset 3px 0 var(--high);
+}
+.rs-trace li::before {
+  border-color: var(--field-border);
+}
+.rs-trace li[data-kind="source"] span {
+  color: var(--amber);
+}
+.rs-trace li[data-kind="sink"] span {
+  color: var(--high);
+}
+.rs-metrics dd {
+  font-variant-numeric: tabular-nums;
+}
+.rs-status[data-state="busy"] i {
+  animation: trace-busy 800ms ease-in-out infinite alternate;
+}
+@keyframes trace-busy {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-status[data-state="busy"] i {
+    animation: none;
+  }
+}
