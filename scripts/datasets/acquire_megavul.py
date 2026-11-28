@@ -82,12 +82,12 @@ def records_from_rows(rows: list[dict], sources: dict) -> tuple[list[dict], list
         if normalized_digest in fingerprints:
             excluded["whitespace_equivalent_duplicate"] += 1
             continue
-        fingerprints.add(normalized_digest)
         repository = repo["repository"]
         commit = sources["commits"].get(f"{repository}@{row['commit_hash']}")
         if not commit or "sha" not in commit:
             excluded["unverified_commit"] += 1
             continue
+        fingerprints.add(normalized_digest)
         group = "xm-online-family" if repository.startswith("xm-online/") else repository
         identifier = digest(
             (
@@ -155,6 +155,10 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("data/research/megavul-java-cwe89"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
+    for filename in ("records.jsonl", "manifest.json", "provenance.jsonl", "summary.json"):
+        target = args.output / filename
+        if target.exists() or target.is_symlink():
+            raise FileExistsError(f"Refusing to replace existing result: {target}")
     cache = args.output / "source-cache"
     cache.mkdir(exist_ok=True)
     sources = json.loads(Path(__file__).with_name("megavul-java-sources.json").read_text())
@@ -184,11 +188,6 @@ def main() -> None:
         "dataset_sha256": digest(content),
         "record_count": len(records),
     }
-    (args.output / "records.jsonl").write_bytes(content)
-    (args.output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    (args.output / "provenance.jsonl").write_text(
-        "".join(json.dumps(item, sort_keys=True) + "\n" for item in provenance)
-    )
     summary = {
         "dataset_sha256": digest(content),
         "records": len(records),
@@ -201,7 +200,19 @@ def main() -> None:
         ),
         "excluded": dict(excluded),
     }
-    (args.output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    results = {
+        "records.jsonl": content,
+        "manifest.json": (json.dumps(manifest, indent=2) + "\n").encode("utf-8"),
+        "provenance.jsonl": "".join(
+            json.dumps(item, sort_keys=True) + "\n" for item in provenance
+        ).encode("utf-8"),
+        "summary.json": (json.dumps(summary, indent=2) + "\n").encode("utf-8"),
+    }
+    for filename, data in results.items():
+        # Acquisition assumes a local single researcher.
+        # shortcut: exclusive files are not atomic as a set; stage whole runs for concurrency.
+        with (args.output / filename).open("xb") as handle:
+            handle.write(data)
     print(json.dumps(summary, indent=2))
 
 

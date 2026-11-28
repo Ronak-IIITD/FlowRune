@@ -208,6 +208,169 @@ def test_installed_cli(tmp_path: Path) -> None:
     assert run.stdout == ""
 
 
+@pytest.mark.parametrize("scan_kind", ["file", "directory"])
+@pytest.mark.parametrize("alias", ["same", "symlink", "hardlink"])
+@pytest.mark.parametrize(
+    "source_case", ["valid", "invalid", "language-filter", "exclude", "default-exclude", "go"]
+)
+def test_cli_output_preserves_source_aliases(
+    tmp_path: Path, scan_kind: str, alias: str, source_case: str
+) -> None:
+    root = tmp_path / "project"
+    directory = root / ("node_modules" if source_case == "default-exclude" else "nested")
+    directory.mkdir(parents=True)
+    source = directory / ("demo.go" if source_case == "go" else "Demo.java")
+    original = b"\xff\0original source\n" if source_case == "invalid" else b"class Demo {}\r\n"
+    source.write_bytes(original)
+    output = source
+    if alias != "same":
+        output = tmp_path / "report.json"
+        if alias == "symlink":
+            output.symlink_to(source)
+        else:
+            output.hardlink_to(source)
+    args = []
+    if source_case == "language-filter":
+        args = ["--language", "python"]
+    elif source_case == "exclude":
+        args = ["--exclude", source.name if scan_kind == "file" else directory.name]
+
+    run = subprocess.run(
+        [
+            "traceward",
+            "scan",
+            str(source if scan_kind == "file" else root),
+            "--output",
+            str(output),
+            *args,
+        ],
+        capture_output=True,
+        text=True,
+    )
+
+    assert source.read_bytes() == output.read_bytes() == original
+    assert run.returncode == 2
+    assert run.stdout == ""
+    assert "Unsafe report output:" in run.stderr
+
+
+@pytest.mark.parametrize("source_case", ["unknown", "symlink", "missing"])
+def test_cli_output_preserves_rejected_input(tmp_path: Path, source_case: str) -> None:
+    source = tmp_path / ("input.txt" if source_case == "unknown" else "Demo.java")
+    original = b"class Demo {}\r\n"
+    target = tmp_path / "target.java"
+    if source_case == "symlink":
+        target.write_bytes(original)
+        source.symlink_to(target)
+    elif source_case != "missing":
+        source.write_bytes(original)
+
+    run = subprocess.run(
+        ["traceward", "scan", str(source), "--output", str(source)],
+        capture_output=True,
+        text=True,
+    )
+
+    if source_case == "missing":
+        assert not source.exists()
+    else:
+        assert source.read_bytes() == original
+    assert run.returncode == 2
+    assert "Unsafe report output:" in run.stderr
+
+
+@pytest.mark.parametrize("scan_kind", ["file", "directory"])
+@pytest.mark.parametrize("link_kind", ["symlink", "hardlink"])
+def test_cli_output_rejects_linked_reports(tmp_path: Path, scan_kind: str, link_kind: str) -> None:
+    root = tmp_path / "project"
+    root.mkdir()
+    source = root / "Demo.java"
+    source.write_bytes(b"class Demo {}\n")
+    previous_report = tmp_path / "previous.json"
+    original = b"previous report\n"
+    previous_report.write_bytes(original)
+    output = tmp_path / "report.json"
+    if link_kind == "symlink":
+        output.symlink_to(previous_report)
+    else:
+        output.hardlink_to(previous_report)
+
+    run = subprocess.run(
+        [
+            "traceward",
+            "scan",
+            str(source if scan_kind == "file" else root),
+            "--output",
+            str(output),
+        ],
+        capture_output=True,
+        text=True,
+    )
+
+    assert output.read_bytes() == previous_report.read_bytes() == original
+    assert run.returncode == 2
+    assert "Unsafe report output:" in run.stderr
+
+
+@pytest.mark.parametrize("inside_root", [False, True])
+@pytest.mark.parametrize("existing", [False, True])
+@pytest.mark.parametrize("output_format", ["text", "json", "sarif"])
+def test_cli_output_allows_reports(
+    tmp_path: Path, inside_root: bool, existing: bool, output_format: str
+) -> None:
+    root = tmp_path / "project"
+    root.mkdir()
+    source = root / "Demo.java"
+    original = b"class Demo {}\r\n"
+    source.write_bytes(original)
+    output = (root if inside_root else tmp_path) / "report.json"
+    if existing:
+        output.write_bytes(b"previous report")
+
+    run = subprocess.run(
+        [
+            "traceward",
+            "scan",
+            str(root),
+            "--format",
+            output_format,
+            "--output",
+            str(output),
+        ],
+        capture_output=True,
+        text=True,
+    )
+
+    assert run.returncode == 0
+    assert run.stdout == run.stderr == ""
+    assert source.read_bytes() == original
+    report = output.read_text()
+    if output_format == "json":
+        assert ScanResult.model_validate_json(report).summary.files_analyzed == 1
+    elif output_format == "sarif":
+        assert json.loads(report)["version"] == "2.1.0"
+    else:
+        assert "1/1 files analyzed" in report
+
+
+@pytest.mark.parametrize("output_kind", ["directory", "missing-parent"])
+def test_cli_output_write_errors(tmp_path: Path, output_kind: str) -> None:
+    source = tmp_path / "Demo.java"
+    original = b"class Demo {}\r\n"
+    source.write_bytes(original)
+    output = tmp_path if output_kind == "directory" else tmp_path / "missing" / "report.json"
+
+    run = subprocess.run(
+        ["traceward", "scan", str(source), "--output", str(output)],
+        capture_output=True,
+        text=True,
+    )
+
+    assert run.returncode == 2
+    assert "Cannot write report output." in run.stderr
+    assert source.read_bytes() == original
+
+
 def test_cli_shows_locations_and_scan_policy(tmp_path: Path) -> None:
     java = ROOT / "fixtures/java/Vulnerable.java"
     run = subprocess.run(["traceward", "scan", str(java)], capture_output=True, text=True)

@@ -27,6 +27,7 @@ export async function POST(request: NextRequest) {
   };
   deadline.addEventListener("abort", abort, { once: true });
   try {
+    request.signal.throwIfAborted();
     while (true) {
       const { done, value } = await body.read();
       if (deadline.aborted) return error(408, "INVALID_INPUT", "Request timed out.");
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: payload,
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(10000)]),
       cache: "no-store",
     });
     // Forward the versioned contract, including API validation error statuses.
@@ -53,6 +54,7 @@ export async function POST(request: NextRequest) {
       headers: { "content-type": "application/json", "cache-control": "no-store" },
     });
   } catch {
+    if (request.signal.aborted) return error(400, "INVALID_INPUT", "The client disconnected.");
     return error(
       503,
       "API_UNAVAILABLE",

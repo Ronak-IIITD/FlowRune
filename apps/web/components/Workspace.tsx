@@ -51,12 +51,16 @@ export default function Workspace() {
   const [wrap, setWrap] = useState(true);
   const [reveal, setReveal] = useState<{ location: Location; nonce: number } | null>(null);
   const [shortcut, setShortcut] = useState("Ctrl ↵");
-  const inFlight = useRef(false);
+  const inFlight = useRef<AbortController | null>(null);
   const workspace = useRef<HTMLDivElement>(null);
   const size = new TextEncoder().encode(code).length;
   const stale = !!result && scannedCode !== code;
   useEffect(() => {
     if (/Mac|iPad|iPhone/.test(navigator.platform)) setShortcut("⌘ ↵");
+    return () => {
+      inFlight.current?.abort();
+      inFlight.current = null;
+    };
   }, []);
 
   function setCode(value: string) {
@@ -78,7 +82,8 @@ export default function Workspace() {
   const scan = useCallback(async (source: string, sourceLanguage: Language) => {
     if (inFlight.current || !source.trim() || new TextEncoder().encode(source).length > MAX_SOURCE)
       return;
-    inFlight.current = true;
+    const controller = new AbortController();
+    inFlight.current = controller;
     setBusy(true);
     setError("");
     setResult(null);
@@ -88,20 +93,24 @@ export default function Workspace() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ language: sourceLanguage, code: source }),
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
       });
       const body = await response.json();
+      if (controller.signal.aborted) return;
       if (!response.ok) throw new Error(body.error?.message ?? "The scan failed. Try again.");
       setScannedCode(source);
       setResult(body as ScanResult);
       setSelected(0);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "The scan failed.");
+      if (!controller.signal.aborted)
+        setError(failure instanceof Error ? failure.message : "The scan failed.");
     } finally {
-      inFlight.current = false;
-      setBusy(false);
-      if (window.matchMedia("(max-width: 1023px)").matches) {
-        workspace.current?.lastElementChild?.scrollIntoView({ block: "start" });
+      if (!controller.signal.aborted) {
+        inFlight.current = null;
+        setBusy(false);
+        if (window.matchMedia("(max-width: 1023px)").matches) {
+          workspace.current?.lastElementChild?.scrollIntoView({ block: "start" });
+        }
       }
     }
   }, []);

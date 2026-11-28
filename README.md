@@ -21,7 +21,9 @@ printed in the terminal that started TraceWard. Choose a language and select
 Open **Suggested fix** for a copyable parameterized query. Use **Ctrl+Enter**
 (**Cmd+Enter** on macOS) to scan your own code. Load **Parameterized** to see the
 clean result for the selected rule. The dashboard includes diagnostics, coverage
-details, and JSON copy and export. Stop both local servers with Ctrl+C.
+details, and JSON copy and export. **Coverage & methods** opens in a separate tab
+from the workspace, leaving your draft in its original tab. Drafts are kept only
+in memory. Stop both local servers with Ctrl+C.
 The launch script installs the locked API and web dependencies as needed.
 It requires uv, Node.js 22 or later, and [Bun](https://bun.com/) 1.4.4 or later.
 The dashboard toolchain is verified on Linux x64.
@@ -217,6 +219,11 @@ precedence over strict partial coverage, then findings. Default policy is
 failure. Confidence controls exit policy, not report visibility. `--min-confidence
 high` does not fail on the current medium-confidence candidates. YAML configuration
 is not loaded yet; supported options are listed by `traceward scan --help`.
+
+`--output` replaces an ordinary report file, but rejects destinations that could
+overwrite source. Symlink and hardlinked destinations are refused. Directory scans
+also reject source-file destinations inside the scan root, including excluded files.
+Choose a separate, single-link report file; a refused destination returns exit `2`.
 
 [JSON Schema](schemas/scan-result.schema.json) is generated from Pydantic models.
 Paths are relative to the scanned directory (a file scan uses its basename).

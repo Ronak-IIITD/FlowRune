@@ -167,60 +167,62 @@ def run_experiment(
         if name not in {"logreg", "svm", "rf", "xgboost"}:
             raise ValueError(f"Unknown model {name}")
     output.mkdir(parents=True, exist_ok=False)
-    split_rows = {
-        split: [row for row in examples if row.split == split]
-        for split in ("train", "validation", "test")
-    }
-    report: dict[str, Any] = {
-        "schema_version": "1.0.0",
-        "dataset": manifest.model_dump(mode="json"),
-        "dataset_manifest_sha256": sha256(canonical_json(manifest.model_dump(mode="json"))),
-        "corpus_kind": manifest.corpus_kind,
-        "production_enabled": False,
-        "code_revision": code_revision,
-        "code_revision_role": "Base revision; source file digests identify the run code",
-        "training_source_files_sha256": {
-            path.name: sha256(path.read_bytes())
-            for path in sorted(Path(__file__).parent.glob("*.py"))
-        },
-        "lock_sha256": lock_digest,
-        "seed": seed,
-        "feature_contract_sha256": sha256(canonical_json(FEATURE_CONTRACT)),
-        "training_source_sha256": sha256(
-            b"".join(
-                path.name.encode() + path.read_bytes()
-                for path in sorted(Path(__file__).parent.glob("*.py"))
-            )
-        ),
-        "split_ids": {split: [row.id for row in rows] for split, rows in split_rows.items()},
-        "dependencies": {name: version(name) for name in ("scikit-learn", "numpy", "scipy")},
-        "hardware": {
-            "platform": platform.platform(),
-            "processor": platform.processor(),
-            "python": sys.version,
-        },
-        "limitations": [
-            "Lexical research baseline; corpus labels require independent review.",
-            "No hyperparameter selection or calibration is performed.",
-            "Repeated model selection on the test split invalidates held-out measurements.",
-            "Rule baseline uses candidate presence; review its coverage limits.",
-        ],
-        "rule_baseline": {
-            "interpretation": "Method-level candidate presence under the current rule scope",
-            "metrics": {split: measure_rule_baseline(rows) for split, rows in split_rows.items()},
-        },
-        "models": {},
-    }
-    preprocessing = getattr(manifest, "preprocessing", "identity")
-    from traceward_ml.inference import preprocess_code
-
-    texts = {
-        split: [preprocess_code(row.code, preprocessing) for row in rows]
-        for split, rows in split_rows.items()
-    }
-    report["preprocessing"] = preprocessing
-    train = split_rows["train"]
     try:
+        split_rows = {
+            split: [row for row in examples if row.split == split]
+            for split in ("train", "validation", "test")
+        }
+        report: dict[str, Any] = {
+            "schema_version": "1.0.0",
+            "dataset": manifest.model_dump(mode="json"),
+            "dataset_manifest_sha256": sha256(canonical_json(manifest.model_dump(mode="json"))),
+            "corpus_kind": manifest.corpus_kind,
+            "production_enabled": False,
+            "code_revision": code_revision,
+            "code_revision_role": "Base revision; source file digests identify the run code",
+            "training_source_files_sha256": {
+                path.name: sha256(path.read_bytes())
+                for path in sorted(Path(__file__).parent.glob("*.py"))
+            },
+            "lock_sha256": lock_digest,
+            "seed": seed,
+            "feature_contract_sha256": sha256(canonical_json(FEATURE_CONTRACT)),
+            "training_source_sha256": sha256(
+                b"".join(
+                    path.name.encode() + path.read_bytes()
+                    for path in sorted(Path(__file__).parent.glob("*.py"))
+                )
+            ),
+            "split_ids": {split: [row.id for row in rows] for split, rows in split_rows.items()},
+            "dependencies": {name: version(name) for name in ("scikit-learn", "numpy", "scipy")},
+            "hardware": {
+                "platform": platform.platform(),
+                "processor": platform.processor(),
+                "python": sys.version,
+            },
+            "limitations": [
+                "Lexical research baseline; corpus labels require independent review.",
+                "No hyperparameter selection or calibration is performed.",
+                "Repeated model selection on the test split invalidates held-out measurements.",
+                "Rule baseline uses candidate presence; review its coverage limits.",
+            ],
+            "rule_baseline": {
+                "interpretation": "Method-level candidate presence under the current rule scope",
+                "metrics": {
+                    split: measure_rule_baseline(rows) for split, rows in split_rows.items()
+                },
+            },
+            "models": {},
+        }
+        preprocessing = getattr(manifest, "preprocessing", "identity")
+        from traceward_ml.inference import preprocess_code
+
+        texts = {
+            split: [preprocess_code(row.code, preprocessing) for row in rows]
+            for split, rows in split_rows.items()
+        }
+        report["preprocessing"] = preprocessing
+        train = split_rows["train"]
         for name in models:
             vectorizer = TfidfVectorizer(
                 lowercase=False,
