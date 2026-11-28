@@ -489,7 +489,9 @@ button.scan-submit:hover:enabled {
   background: var(--accent);
 }
 .workspace > .panel {
-  box-shadow: 0 3px 12px #0002, 0 14px 34px #0003;
+  box-shadow:
+    0 3px 12px #0002,
+    0 14px 34px #0003;
 }
 .source-heading,
 .rs-heading {
