@@ -29,8 +29,14 @@ export default function Header({ signedIn }: { signedIn: boolean }) {
               Scan workspace
             </Link>
           )}
-          <Link href="/methodology" aria-current={pathname === "/methodology" ? "page" : undefined}>
+          <Link
+            href="/methodology"
+            target={workspace ? "_blank" : undefined}
+            rel={workspace ? "noopener noreferrer" : undefined}
+            aria-current={pathname === "/methodology" ? "page" : undefined}
+          >
             Coverage &amp; methods
+            {workspace && <span className="sr-only"> (opens in a new tab)</span>}
           </Link>
         </nav>
         {signedIn ? (

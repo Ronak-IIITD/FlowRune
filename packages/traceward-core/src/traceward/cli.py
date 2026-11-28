@@ -10,7 +10,7 @@ from traceward import __version__
 from traceward.models import ScanResult
 from traceward.registry import RULES, SUPPORTED_LANGUAGES
 from traceward.sarif import sarif_log
-from traceward.scanner import scan_path
+from traceward.scanner import LANGUAGES, scan_path
 
 
 def exit_code(result: ScanResult, fail_on: str, confidence: str, strict: bool) -> int:
@@ -96,6 +96,31 @@ def main() -> int:
             if rule.language == args.language:
                 print(json.dumps(rule.model_dump(), indent=2))
         return 0
+    if args.output:
+        try:
+            source = args.path.resolve()
+            destination = args.output.resolve()
+            existing_file = args.output.is_file()
+            # Reject linked reports without walking excluded sources for inode aliases.
+            if (
+                destination == source
+                or args.output.is_symlink()
+                or (
+                    source.is_dir()
+                    and destination.is_relative_to(source)
+                    and destination.suffix.lower() in LANGUAGES
+                )
+                or (existing_file and source.is_file() and args.output.samefile(source))
+                or (existing_file and args.output.stat().st_nlink > 1)
+            ):
+                print(
+                    "Unsafe report output: source paths and linked destinations are not allowed.",
+                    file=sys.stderr,
+                )
+                return 2
+        except (OSError, RuntimeError):
+            print("Cannot validate report output.", file=sys.stderr)
+            return 2
     result = scan_path(args.path, tuple(args.exclude), language_filter=args.language)
     status = exit_code(result, args.fail_on, args.min_confidence, args.fail_on_partial)
     if args.format == "json":

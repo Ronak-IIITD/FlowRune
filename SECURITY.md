@@ -15,6 +15,8 @@ The web workspace and its scan proxy require a workspace key and use a signed,
 expiring HTTP-only session cookie. This provides single-operator access for the
 local web app. The underlying Python API is a separate loopback service intended
 for direct local use. Keep it on a private interface.
+Leaving the workspace cancels its pending scan request; the web proxy forwards
+request cancellation so the API can stop and reap the worker.
 Each snippet runs in a disposable Linux subprocess with a five-second wall deadline,
 a CPU limit and a 256 MiB address-space limit. The worker inherits the server user’s
 filesystem and network permissions. Public hosting still requires deployment

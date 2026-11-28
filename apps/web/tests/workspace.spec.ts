@@ -62,22 +62,75 @@ test("explicit failures and input limits stay actionable", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Scan Java", exact: true })).toBeDisabled();
 });
 
-test("methodology and mobile workspace remain usable", async ({ page }) => {
+test("coverage opens separately without losing the mobile workspace draft", async ({
+  page,
+}, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("button", { name: "Scan Java", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: "test-results/workspace-mobile.png", fullPage: true });
-  await page.getByRole("link", { name: "Coverage & methods" }).click();
-  await expect(page.getByRole("heading", { name: "Know what was analyzed." })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("workspace-mobile.png"), fullPage: true });
+  const editor = page.getByRole("textbox", { name: "Java source code" });
+  const draft = "class KeepMyDraft {}";
+  await editor.fill(draft);
+  const link = page.getByRole("link", { name: "Coverage & methods" });
+  await expect(link).toHaveAccessibleName("Coverage & methods (opens in a new tab)");
+  await expect(link).toHaveAttribute("target", "_blank");
+  const opened = page.waitForEvent("popup");
+  await link.click();
+  const coverage = await opened;
+  await expect(coverage.getByRole("heading", { name: "Know what was analyzed." })).toBeVisible();
+  await expect(coverage.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(coverage.getByRole("link", { name: "Coverage & methods" })).not.toHaveAttribute(
+    "target",
+    "_blank",
+  );
   for (const language of ["Java", "Python", "JavaScript", "TypeScript"]) {
-    const capability = page.getByRole("row").filter({
-      has: page.getByRole("cell", { name: language, exact: true }),
+    const capability = coverage.getByRole("row").filter({
+      has: coverage.getByRole("cell", { name: language, exact: true }),
     });
     await expect(capability.getByRole("cell", { name: "CWE-89", exact: true })).toBeVisible();
   }
-  await page.getByRole("link", { name: "Return to scan workspace" }).click();
-  await expect(page.getByRole("textbox", { name: "Java source code" })).toBeVisible();
+  await coverage.getByRole("link", { name: "Return to scan workspace" }).click();
+  await expect(coverage.getByRole("textbox", { name: "Java source code" })).toBeVisible();
+  await coverage.close();
+  await expect(page).toHaveURL(/\/workspace$/);
+  await expect(editor).toHaveText(draft);
+});
+
+test("leaving the workspace aborts its pending scan", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.evaluate(() => {
+    const probe = { signal: null as AbortSignal | null };
+    Object.assign(window, { scanAbortProbe: probe });
+    const originalFetch = window.fetch;
+    window.fetch = (input, init) => {
+      if (input !== "/api/v1/scans/snippet") return originalFetch(input, init);
+      const signal = init?.signal;
+      if (!signal) throw new Error("The scan request needs an abort signal.");
+      probe.signal = signal;
+      return new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+      });
+    };
+  });
+  await page.getByRole("button", { name: "Scan Java", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Scanning", exact: true })).toBeDisabled();
+  await page.getByRole("link", { name: "TraceWard home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as Window & { scanAbortProbe?: { signal: AbortSignal | null } }).scanAbortProbe
+            ?.signal?.aborted,
+      ),
+    )
+    .toBe(true);
+  expect(errors).toEqual([]);
+  await page.getByRole("link", { name: "Open workspace" }).click();
+  await expect(page.getByRole("heading", { name: "Ready to trace" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Scan Java", exact: true })).toBeEnabled();
 });
 
 for (const { label, other, path } of [

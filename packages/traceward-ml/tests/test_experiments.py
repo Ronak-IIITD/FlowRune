@@ -143,6 +143,51 @@ def test_existing_invalid_output_not_modified(tmp_path: Path) -> None:
     assert not (tmp_path / "output").exists()
 
 
+@pytest.mark.parametrize("stage", ("report", "baseline", "second_classifier"))
+@pytest.mark.parametrize("error_type", (RuntimeError, KeyboardInterrupt))
+def test_failed_experiment_leaves_only_marker(
+    tmp_path: Path, monkeypatch, stage, error_type
+) -> None:
+    import traceward_ml.experiment as experiment
+
+    manifest_path, dataset_path, _ = corpus(tmp_path)
+    manifest, examples = load_dataset(manifest_path, dataset_path)
+    output = tmp_path / "output"
+    failure = error_type("injected experiment failure")
+    original_classifier = experiment.build_classifier
+
+    def fail(*args, **kwargs):
+        if stage == "second_classifier" and args[0] == "svm":
+            return original_classifier(*args, **kwargs)
+        if stage == "second_classifier":
+            assert (output / "svm.json").is_file()
+        raise failure
+
+    target = {
+        "report": "version",
+        "baseline": "measure_rule_baseline",
+        "second_classifier": "build_classifier",
+    }[stage]
+    monkeypatch.setattr(experiment, target, fail)
+    with pytest.raises(error_type) as caught:
+        run_experiment(manifest, examples, output, ["svm", "rf"], 38, "a" * 40, "b" * 64)
+    assert caught.value is failure
+    assert {child.name for child in output.iterdir()} == {"FAILED"}
+    assert "No results are valid" in (output / "FAILED").read_text()
+
+
+def test_preexisting_experiment_results_are_not_cleaned(tmp_path: Path) -> None:
+    manifest_path, dataset_path, _ = corpus(tmp_path)
+    manifest, examples = load_dataset(manifest_path, dataset_path)
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "report.json").write_bytes(b"existing results")
+    with pytest.raises(FileExistsError):
+        run_experiment(manifest, examples, output, ["svm"], 38, "a" * 40, "b" * 64)
+    assert {child.name for child in output.iterdir()} == {"report.json"}
+    assert (output / "report.json").read_bytes() == b"existing results"
+
+
 def test_known_json_linear_scores(tmp_path: Path) -> None:
     from traceward_ml.experiment import FEATURE_CONTRACT
 

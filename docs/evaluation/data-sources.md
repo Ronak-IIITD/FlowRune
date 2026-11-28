@@ -24,6 +24,12 @@ It downloads three pinned Parquet files totalling 16,329,003 bytes, verifies eac
 SHA-256 digest and applies a 20 MiB download limit per file. It never executes the
 acquired code. Local output contains `records.jsonl`, `manifest.json`,
 `provenance.jsonl` and `summary.json`, plus cached source files.
+Existing result files are not replaced. To regenerate a corpus, use `--output`
+with a fresh result directory. A directory containing only `source-cache` can be
+reused; keep reviewed corpus files unchanged.
+Result files are created separately, not as one atomic set. An interrupted write
+or competing run can leave partial output; inspect it and choose a fresh result
+directory before retrying. Concurrent acquisition into one directory is unsupported.
 
 The mirror revision is `38ccb0e531503c682b7e0eab7e8e73897e3ce899`. Exact source
 file digests, known project aliases, license snapshot and verified full fix-commit
