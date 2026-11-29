@@ -14,7 +14,8 @@ export default function Home() {
             <h1 id="landing-title">TraceWard</h1>
             <p className="landing-tagline">Trace the risk. Secure the code.</p>
             <p className="landing-description">
-              Follow untrusted input to SQL queries and see the source lines behind each finding.
+              Follow untrusted input to SQL queries and Python file reads. See the source lines
+              behind each finding.
             </p>
             <div className="landing-actions">
               <Link href="/workspace" className="entry-primary">
@@ -53,7 +54,7 @@ export default function Home() {
           </figure>
           <div className="landing-baseline">
             <p>
-              <span /> Experimental coverage · CWE-89
+              <span /> Experimental coverage · CWE-89 · Python CWE-22
             </p>
             <p>Source is processed in memory and never executed.</p>
           </div>
@@ -63,10 +64,11 @@ export default function Home() {
       <section className="public-frame landing-evidence" aria-labelledby="evidence-title">
         <div>
           <p className="public-kicker">Source-to-sink evidence</p>
-          <h2 id="evidence-title">See where input becomes a query.</h2>
+          <h2 id="evidence-title">See where untrusted input flows.</h2>
           <p className="landing-description">
-            Scan Java, Python, JavaScript, or TypeScript. Select a finding to jump from the database
-            call back through the input and the lines that carried it there.
+            Scan Java, Python, JavaScript, or TypeScript. Select a finding to jump from a supported
+            database call or Python file read back through the input and the lines that carried it
+            there.
           </p>
           <Link href="/workspace" className="landing-secondary">
             Try an example in the workspace <span aria-hidden="true">↗</span>
@@ -81,7 +83,7 @@ export default function Home() {
             </li>
             <li>
               <span>Python</span>
-              <code>Console / Flask → SQLite</code>
+              <code>Console / Flask → SQLite; Flask → file read</code>
             </li>
             <li>
               <span>JavaScript</span>

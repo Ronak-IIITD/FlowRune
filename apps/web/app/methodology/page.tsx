@@ -10,8 +10,8 @@ export default function Methodology() {
         <span className="tw-methods-kicker">Coverage &amp; methods</span>
         <h1>Know what was analyzed.</h1>
         <p>
-          Review the supported SQL injection rules, the evidence they follow, and the limits of each
-          scan.
+          Review the supported SQL injection and Python file-read path traversal rules, the evidence
+          they follow, and the limits of each scan.
         </p>
         <span className="tw-maturity">Experimental coverage</span>
         <nav className="methods-index" aria-label="On this page">
@@ -46,6 +46,11 @@ export default function Methodology() {
                     <td>Python</td>
                     <td>CWE-89</td>
                     <td>Console and Flask query input to SQLite</td>
+                  </tr>
+                  <tr>
+                    <td>Python</td>
+                    <td>CWE-22</td>
+                    <td>Flask query input to built-in file reads</td>
                   </tr>
                   <tr>
                     <td>JavaScript</td>
@@ -98,6 +103,33 @@ export default function Methodology() {
                 <code>db.cursor()</code>. Bind values separately using placeholders.
               </dd>
             </dl>
+            <h3>Python file-read paths</h3>
+            <code className="tw-rule-id">python.filesystem.untrusted-read-path</code>
+            <dl className="tw-method-steps">
+              <dt>Source</dt>
+              <dd>
+                Selected Flask query parameters from <code>request.args[&quot;key&quot;]</code> or{" "}
+                <code>request.args.get(&quot;key&quot;)</code>, with a literal key and an explicit{" "}
+                <code>request</code> import from <code>flask</code>. Console <code>input()</code> is
+                not a source for this rule.
+              </dd>
+              <dt>Propagation</dt>
+              <dd>
+                Local assignments, string concatenation with <code>+</code>, and supported
+                f-strings.
+              </dd>
+              <dt>Sink</dt>
+              <dd>
+                A positional path passed to built-in <code>open()</code>, with the default read mode
+                or a supported literal read mode.
+              </dd>
+              <dt>Review</dt>
+              <dd>
+                Map accepted IDs to fixed, server-owned paths and reject unknown IDs. The rule does
+                not validate path containment or prove filesystem access. Functions can be checked
+                without a route decorator; this does not establish a live Flask request context.
+              </dd>
+            </dl>
             <h3>JavaScript and TypeScript query construction</h3>
             <code className="tw-rule-id">javascript.sqlite.concatenated-argv</code>{" "}
             <code className="tw-rule-id">typescript.sqlite.concatenated-argv</code>
@@ -123,7 +155,7 @@ export default function Methodology() {
             <h2>Known limitations</h2>
             <p>
               A finding is a medium-confidence candidate for review. A scan with zero findings
-              covers only the paths the selected rule can follow.
+              covers only the paths the supported rules can follow.
             </p>
             <ul>
               <li>
@@ -142,7 +174,12 @@ export default function Methodology() {
                 Flask route coverage requires a direct Flask app and one <code>@app.get()</code> or{" "}
                 <code>@app.route()</code> decorator with a literal path. Request bodies, branches,
                 f-string conversions, format specs, debug fields, and flows across functions fall
-                outside the Python rule’s scope.
+                outside the Python rules’ scope.
+              </li>
+              <li>
+                The Python file-read rule excludes branches, context managers, write modes,{" "}
+                <code>pathlib</code>, and <code>os.path.join()</code>. It is not a general
+                filesystem safety check.
               </li>
               <li>
                 The JavaScript and TypeScript rules cover straight-line Node.js scripts. Tagged
@@ -169,7 +206,7 @@ export default function Methodology() {
             <ol className="tw-roadmap">
               <li>
                 <small>Available</small>
-                <strong>Experimental CWE-89 rules</strong>
+                <strong>Experimental CWE-89 and Python CWE-22 rules</strong>
                 <p>The CLI and dashboard share the same experimental static rules.</p>
               </li>
               <li>

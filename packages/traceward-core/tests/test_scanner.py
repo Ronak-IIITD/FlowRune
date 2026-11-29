@@ -1,14 +1,16 @@
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
-from traceward.cli import exit_code
+from traceward.cli import exit_code, main, render_text
 from traceward.java import JavaAnalysis
 from traceward.models import ScanResult
-from traceward.scanner import MAX_FILE_BYTES, scan_path, scan_snippet
+from traceward.registry import RULES, SUPPORTED_LANGUAGES
+from traceward.scanner import MAX_FILE_BYTES, finish, new_result, scan_path, scan_snippet
 
 ROOT = Path(__file__).resolve().parents[3]
 PARAMS = "HttpServletRequest request, Statement statement, Connection connection"
@@ -183,6 +185,62 @@ def test_exit_codes() -> None:
     assert exit_code(vulnerable, "none", "medium", False) == 0
     assert exit_code(safe, "high", "medium", True) == 3
     assert exit_code(scan_snippet("class {"), "high", "medium", True) == 2
+
+
+@pytest.mark.parametrize(
+    "languages",
+    [[], ["go"], ["java"], ["javascript"], ["typescript"], ["python"], ["java", "python"]],
+)
+def test_coverage_removes_only_supported_cwes(languages: list[str]) -> None:
+    result = new_result("snippet")
+    original_unsupported = result.coverage.unsupported_checks.copy()
+    result.coverage.languages_detected = languages
+    finish(result, time.monotonic())
+    supported = (
+        ["CWE-22", "CWE-89"]
+        if "python" in languages
+        else (["CWE-89"] if SUPPORTED_LANGUAGES.intersection(languages) else [])
+    )
+    assert result.coverage.supported_checks == supported
+    assert result.coverage.unsupported_checks == (
+        ([] if supported else ["CWE-89"])
+        + [cwe for cwe in original_unsupported if cwe not in supported]
+    )
+    assert not set(supported).intersection(result.coverage.unsupported_checks)
+    if "python" in languages:
+        assert any(
+            "CWE-22 tracks Flask request.args to the positional path of builtins.open()" in note
+            for note in result.coverage.limitations
+        )
+
+
+@pytest.mark.parametrize("language", ["java", "python"])
+def test_rules_list_is_one_json_document(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    language: str,
+) -> None:
+    monkeypatch.setattr("sys.argv", ["traceward", "rules", "list", "--language", language])
+    assert main() == 0
+    rules = json.loads(capsys.readouterr().out)
+    expected = [rule.model_dump() for rule in RULES.values() if rule.language == language]
+    assert rules == (expected[0] if len(expected) == 1 else expected)
+    if language == "java":
+        assert isinstance(rules, dict)
+        assert rules["id"] == "java.sql.concatenated-untrusted-input"
+    else:
+        assert isinstance(rules, list)
+        assert {rule["cwe"] for rule in rules} == {"CWE-22", "CWE-89"}
+
+
+def test_text_uses_finding_cwes_and_vulnerability_scanner_banner() -> None:
+    result = scan_path(ROOT / "fixtures/java/Vulnerable.java")
+    result.findings[0].cwe = ["CWE-22", "CWE-89"]
+    text = render_text(result)
+    assert "static vulnerability scanner" in text
+    assert "HIGH CWE-22, CWE-89" in text
+    help_output = subprocess.check_output(["traceward", "--help"], text=True)
+    assert "static vulnerability scanner" in help_output
 
 
 def test_installed_cli(tmp_path: Path) -> None:
@@ -568,7 +626,8 @@ def test_mixed_directory_and_explicit_language(
         0,
     )
     assert result.coverage.languages_detected == ["java", "javascript", "python", "typescript"]
-    assert result.coverage.supported_checks == ["CWE-89"]
+    assert result.coverage.supported_checks == ["CWE-22", "CWE-89"]
+    assert "CWE-22" not in result.coverage.unsupported_checks
     assert {f.location.path for f in result.findings} == {
         "demo.py",
         "demo.java",

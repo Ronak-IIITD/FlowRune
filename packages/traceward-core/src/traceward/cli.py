@@ -26,14 +26,15 @@ def exit_code(result: ScanResult, fail_on: str, confidence: str, strict: bool) -
 
 def render_text(result: ScanResult) -> str:
     lines = [
-        f"TraceWard {__version__} · experimental CWE-89",
+        f"TraceWard {__version__} · experimental static vulnerability scanner",
         "PARTIAL COVERAGE — no supported findings does not certify security.",
     ]
     for finding in result.findings:
         loc = finding.location
         lines.extend(
             [
-                f"{loc.path}:{loc.start_line}:{loc.start_column}: HIGH CWE-89 {finding.title}",
+                f"{loc.path}:{loc.start_line}:{loc.start_column}: "
+                f"{finding.severity.upper()} {', '.join(finding.cwe)} {finding.title}",
                 f"  {finding.rule_id} · {finding.confidence} confidence · {finding.evidence_level}",
             ]
         )
@@ -52,7 +53,7 @@ def render_text(result: ScanResult) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="TraceWard experimental static SQL injection scanner"
+        description="TraceWard experimental static vulnerability scanner"
     )
     parser.add_argument("--version", action="version", version=f"TraceWard {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -92,9 +93,8 @@ def main() -> int:
         print("Parser bindings installed. ML disabled: no validated model artifact installed.")
         return 0
     if args.command == "rules":
-        for rule in RULES.values():
-            if rule.language == args.language:
-                print(json.dumps(rule.model_dump(), indent=2))
+        selected = [rule.model_dump() for rule in RULES.values() if rule.language == args.language]
+        print(json.dumps(selected[0] if len(selected) == 1 else selected, indent=2))
         return 0
     if args.output:
         try:

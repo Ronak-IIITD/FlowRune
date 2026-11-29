@@ -161,7 +161,8 @@ def test_project_golden_findings_and_sarif_parity(project: Path) -> None:
     }
     assert result.coverage.partial
     assert result.coverage.languages_detected == ["java", "javascript", "python", "typescript"]
-    assert result.coverage.supported_checks == ["CWE-89"]
+    assert result.coverage.supported_checks == ["CWE-22", "CWE-89"]
+    assert "CWE-22" not in result.coverage.unsupported_checks
     assert any(diagnostic.code == "SYMLINK_SKIPPED" for diagnostic in result.diagnostics)
 
     (report,) = json.loads(sarif_run.stdout)["runs"]

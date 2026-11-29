@@ -6,6 +6,7 @@ Progress is tracked through working features and release gates. The previous
 60% number counted initial issues equally and did not measure product completion.
 
 - Java, Python, JavaScript and TypeScript CLI scans with JSON and SARIF 2.1.0 reports.
+- Experimental Python CWE-22 evidence for selected Flask query parameters that reach built-in file reads.
 - Bounded FastAPI snippet endpoint and CLI/API parity. Disconnected clients
   release scan slots after worker cleanup, and scan responses prohibit caching.
 - Next.js scan workspace with evidence selection, diagnostics and JSON export.

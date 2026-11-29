@@ -22,6 +22,17 @@
     "reference": "https://cwe.mitre.org/data/definitions/89.html"
   },
   {
+    "id": "python.filesystem.untrusted-read-path",
+    "version": "0.1.0",
+    "type": "taint_rule",
+    "language": "python",
+    "cwe": "CWE-22",
+    "maturity": "experimental",
+    "title": "Potential path traversal in file read",
+    "guidance": "Map accepted IDs to fixed server-owned file paths instead of using query text as a filesystem path.",
+    "reference": "https://cwe.mitre.org/data/definitions/22.html"
+  },
+  {
     "id": "javascript.sqlite.concatenated-argv",
     "version": "0.2.0",
     "type": "taint_rule",

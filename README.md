@@ -2,9 +2,11 @@
 
 **Trace the risk. Secure the code.**
 
-TraceWard scans Java, Python, JavaScript and TypeScript locally for selected SQL
-injection paths (CWE-89). Each finding links input, query construction and a database call to
-locations in the source. The CLI and snippet API share a versioned JSON contract.
+TraceWard traces untrusted input to risky operations in source code. It scans
+Java, Python, JavaScript and TypeScript for selected SQL injection paths (CWE-89),
+and Python for selected file-read path traversal paths (CWE-22). Findings show
+source locations from input to the operation. The CLI and snippet API share a
+versioned JSON contract.
 Scans run offline and submitted code is never executed.
 
 ## Open the dashboard
@@ -18,7 +20,8 @@ From the repository root, run:
 Open <http://127.0.0.1:3000>, select **Open workspace**, and sign in with the key
 printed in the terminal that started TraceWard. Choose a language and select
 **Try the vulnerable example**. Select a finding or trace step to highlight its source in the editor.
-Open **Suggested fix** for a copyable parameterized query. Use **Ctrl+Enter**
+Open **Suggested fix** for rule-specific guidance and a copyable example for
+SQL findings. Use **Ctrl+Enter**
 (**Cmd+Enter** on macOS) to scan your own code. Load **Parameterized** to see the
 clean result for the selected rule. The dashboard includes diagnostics, coverage
 details, and JSON copy and export. **Coverage & methods** opens in a separate tab
@@ -197,9 +200,26 @@ Run `uv run traceward scan fixtures/sql-interpolation --format json` to compare
 the three interpolated queries with their parameterized counterparts. Expected:
 three experimental candidates across six files, exit status 1.
 
-All results declare **partial coverage**. No supported findings does not certify
-security. Coverage outside the documented CWE-89 cases remains on the roadmap.
-No rule is externally validated or ready for production assurance.
+The experimental **Python path traversal** rule traces modeled Flask query
+parameters through local assignments and supported string assembly into the
+positional path argument of an unshadowed built-in `open()` with its default read
+mode or an exact, unprefixed `r`, `rt`, or `rb` string literal as the second
+argument or `mode=`. It reports a candidate, not proof that a file can be
+accessed. Map approved IDs to fixed paths owned by the application instead of
+building paths from request strings. Fixed paths
+do not trigger the rule. Branches, general allowlist inference, `pathlib`,
+context managers, `os.path.join`, and writes are outside this first slice.
+String assembly keeps one input trace, so a mixed expression that retains
+interactive `input()` instead of a Flask argument is not reported by this rule.
+Run `uv run --locked traceward scan fixtures/flask-paths --format json` to
+compare a request-derived path with fixed paths and hard negatives. Expected:
+one CWE-22 candidate across four files, exit status 1. To view the same trace
+in the dashboard, select Python and paste `fixtures/flask-paths/untrusted_read.py`
+as source text. The fixtures are for static scanning only; do not run them.
+
+All results declare **partial coverage**. No findings does not certify security.
+Coverage outside the documented cases remains on the roadmap. No rule is
+externally validated or ready for production assurance.
 
 Discovery skips `.git`, `.next`, `.venv`, `venv`, `__pycache__`, `node_modules`, `vendor`, `dist`, `build`, and
 `target`; `--exclude 'relative/glob/*'` adds repeatable root-relative exclusions.
@@ -225,6 +245,9 @@ overwrite source. Symlink and hardlinked destinations are refused. Directory sca
 also reject source-file destinations inside the scan root, including excluded files.
 Choose a separate, single-link report file; a refused destination returns exit `2`.
 
+`traceward rules list --language python` returns a JSON array of rules. Languages
+with one registered rule still return the original single JSON object.
+
 [JSON Schema](schemas/scan-result.schema.json) is generated from Pydantic models.
 Paths are relative to the scanned directory (a file scan uses its basename).
 Lines and columns are one-based; columns count **UTF-8 bytes** and end positions
@@ -246,6 +269,8 @@ trace, scan diagnostics and coverage. Findings appear as SARIF warnings, with Tr
 severity, confidence and evidence level recorded separately. Locations use whole lines.
 JSON retains the exact UTF-8 byte columns. The CLI applies the same exit codes in all
 formats. Use `--fail-on none` for an informational check that still fails on scan errors.
+Legacy SARIF automation IDs containing `cwe89` stay stable for existing uploads;
+use rule metadata and report coverage to see which CWEs are checked.
 
 Paths are relative to the scan root. For GitHub code scanning, run from the checkout
 and scan `.` so paths match the repository. The package CI job publishes a sample

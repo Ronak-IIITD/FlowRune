@@ -138,7 +138,7 @@ export default function Workspace() {
             <span /> Local workspace
           </p>
           <h1 id="workspace-title">Scan workspace</h1>
-          <p className="workspace-description">Test a snippet for supported SQL injection paths.</p>
+          <p className="workspace-description">Test a snippet against supported static rules.</p>
         </div>
         <div className="scope-pills">
           <span className="experimental">
@@ -146,6 +146,7 @@ export default function Workspace() {
             Experimental coverage
           </span>
           <span>CWE-89</span>
+          {language === "python" && <span>CWE-22</span>}
         </div>
       </section>
       <div ref={workspace} className="workspace">

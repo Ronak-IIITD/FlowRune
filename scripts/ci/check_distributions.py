@@ -112,6 +112,8 @@ def check(package: Path, version: str) -> None:
             ("python", "python/concatenated.py", 1),
             ("python", "flask-sqlite/parameterized.py", 0),
             ("python", "flask-sqlite/concatenated.py", 1),
+            ("python", "flask-paths/fixed_read.py", 0),
+            ("python", "flask-paths/untrusted_read.py", 1),
             ("javascript", "javascript/parameterized.js", 0),
             ("javascript", "javascript/concatenated.js", 1),
             ("typescript", "typescript/parameterized.ts", 0),

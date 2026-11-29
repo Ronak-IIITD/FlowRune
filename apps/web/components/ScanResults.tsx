@@ -28,8 +28,8 @@ const nodeFix = {
   ],
 };
 
-const fixes = {
-  java: {
+const fixes: Record<string, typeof nodeFix> = {
+  "java.sql.concatenated-untrusted-input": {
     description: "Request data reaches a JDBC call through a concatenated SQL query.",
     before: 'statement.executeQuery("SELECT name FROM users WHERE id=" + id);',
     after: [
@@ -42,13 +42,13 @@ const fixes = {
       "}",
     ],
   },
-  python: {
+  "python.sqlite.concatenated-input": {
     description: "Untrusted input contributes to SQL text passed to a SQLite call.",
     before: 'db.execute("SELECT name FROM sqlite_schema WHERE name = " + name)',
     after: ['sql = "SELECT name FROM sqlite_schema WHERE name = ?"', "db.execute(sql, (name,))"],
   },
-  javascript: nodeFix,
-  typescript: nodeFix,
+  "javascript.sqlite.concatenated-argv": nodeFix,
+  "typescript.sqlite.concatenated-argv": nodeFix,
 };
 
 function Glyph({ type }: { type: "activity" | "arrow" | "check" | "alert" | "copy" | "export" }) {
@@ -171,7 +171,11 @@ function FindingCard({
   index: number;
 }) {
   const location = finding.location;
-  const fix = fixes[language];
+  const fix = finding.cwe.includes("CWE-89") ? fixes[finding.rule_id] : undefined;
+  const description =
+    finding.rule_id === "python.filesystem.untrusted-read-path"
+      ? "Flask query input contributes to a path passed to the built-in file reader."
+      : (fix?.description ?? "Review the reported evidence under this rule’s documented scope.");
   return (
     <article
       className="rs-card"
@@ -201,7 +205,7 @@ function FindingCard({
         {location.path}:{rangeText(location)}
       </code>
       <div id={`trace-${finding.id}`} hidden={!active} className="rs-evidence">
-        <p>{fix.description}</p>
+        <p>{description}</p>
         <h4>Source to sink</h4>
         <ol className="rs-trace">
           {finding.evidence.flow.map((step, i) => (
@@ -222,20 +226,24 @@ function FindingCard({
         <details className="rs-details">
           <summary>Suggested fix</summary>
           <p>{finding.guidance}</p>
-          <p className="rs-code-label">Example parameterized query</p>
-          <pre
-            className="rs-diff"
-            tabIndex={0}
-            aria-label={`Example ${languageNames[language]} parameterization diff`}
-          >
-            <code>
-              <span className="rs-del">{`- ${fix.before}\n`}</span>
-              {fix.after.map((line, i) => (
-                <span className="rs-add" key={i}>{`+ ${line}\n`}</span>
-              ))}
-            </code>
-          </pre>
-          <CopyButton text={fix.after.join("\n")} label="Copy example" />
+          {fix && (
+            <>
+              <p className="rs-code-label">Example parameterized query</p>
+              <pre
+                className="rs-diff"
+                tabIndex={0}
+                aria-label={`Example ${languageNames[language]} parameterization diff`}
+              >
+                <code>
+                  <span className="rs-del">{`- ${fix.before}\n`}</span>
+                  {fix.after.map((line, i) => (
+                    <span className="rs-add" key={i}>{`+ ${line}\n`}</span>
+                  ))}
+                </code>
+              </pre>
+              <CopyButton text={fix.after.join("\n")} label="Copy example" />
+            </>
+          )}
         </details>
         <details className="rs-details">
           <summary>Review context</summary>
@@ -246,9 +254,18 @@ function FindingCard({
               <li key={item}>{item}</li>
             ))}
           </ul>
-          <a href="https://cwe.mitre.org/data/definitions/89.html" target="_blank" rel="noreferrer">
-            CWE-89 reference ↗
-          </a>
+          {finding.cwe
+            .filter((cwe) => cwe === "CWE-89" || cwe === "CWE-22")
+            .map((cwe) => (
+              <a
+                key={cwe}
+                href={`https://cwe.mitre.org/data/definitions/${cwe.slice(4)}.html`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {cwe} reference ↗
+              </a>
+            ))}
         </details>
       </div>
     </article>
@@ -269,6 +286,8 @@ export default function ScanResults({
   onRetry,
 }: Props) {
   const languageName = languageNames[language];
+  const scope =
+    language === "python" ? "SQL injection and file-read path traversal" : "SQL injection";
   const errors = result?.summary.errors ?? 0;
   const count = result?.summary.findings ?? 0;
   const status = busy
@@ -334,7 +353,9 @@ export default function ScanResults({
         {busy ? (
           <div className="rs-pending">
             <h3>Tracing supported flows</h3>
-            <p>Checking {languageName} source for supported SQL injection paths.</p>
+            <p>
+              Checking {languageName} source for supported {scope} flows.
+            </p>
             <div className="rs-skeleton" aria-hidden="true">
               {[0, 1, 2].map((n) => (
                 <div key={n}>
@@ -388,10 +409,14 @@ export default function ScanResults({
             {!errors && !count && (
               <div className="rs-state rs-clean">
                 <Glyph type="check" />
-                <h3>No SQL injection paths found</h3>
+                <h3>
+                  {language === "python"
+                    ? "No supported vulnerability paths found"
+                    : "No SQL injection paths found"}
+                </h3>
                 <p>
-                  This experimental rule checks a limited set of {languageName} flows. Unsupported
-                  paths still need review.
+                  This experimental scan covers a limited set of {languageName} {scope} flows.
+                  Unsupported paths still need review.
                 </p>
               </div>
             )}

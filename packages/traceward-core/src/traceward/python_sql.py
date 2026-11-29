@@ -1,4 +1,4 @@
-"""Bounded syntactic model for untrusted input reaching a SQLite query in Python."""
+"""Bounded Python flows to SQLite queries and Flask-controlled file-read paths."""
 
 import hashlib
 import unicodedata
@@ -9,7 +9,7 @@ import tree_sitter_python
 from tree_sitter import Language, Node, Parser
 
 from traceward.models import Detector, Diagnostic, Evidence, Finding, FlowNode, Location
-from traceward.registry import PYTHON_SQL
+from traceward.registry import PYTHON_PATH, PYTHON_SQL, Rule
 
 PYTHON = Language(tree_sitter_python.language())
 
@@ -91,6 +91,50 @@ def ambiguous_binding(root: Node, *, module: bool, flask_names: frozenset[bytes]
     return None
 
 
+def builtin_open_available(root: Node, *, module: bool) -> bool:
+    """Gate filesystem evidence separately so open bindings do not disable SQL rules."""
+    pending = [root]
+    while pending:
+        node = pending.pop()
+        if module and (
+            (definition := function_definition(node)) is not None or node.type == "class_definition"
+        ):
+            definition = definition if definition is not None else node
+            name = text(definition.child_by_field_name("name")).decode()
+            if unicodedata.normalize("NFKC", name) == "open":
+                return False
+            # Function/class locals are not bindings in their enclosing module.
+            pending.extend(child for child in children(node) if child.type == "decorator")
+            for field_name in ("superclasses", "return_type"):
+                if (expression := definition.child_by_field_name(field_name)) is not None:
+                    pending.append(expression)
+            parameters = definition.child_by_field_name("parameters")
+            if parameters is not None:
+                for parameter in children(parameters):
+                    for field_name in ("value", "type"):
+                        if (expression := parameter.child_by_field_name(field_name)) is not None:
+                            pending.append(expression)
+            continue
+        if node.type == "wildcard_import":
+            return False
+        if (
+            node.type == "identifier"
+            and unicodedata.normalize("NFKC", text(node).decode()) == "open"
+        ):
+            parent = node.parent
+            assert parent is not None
+            if parent.type == "call" and parent.child_by_field_name("function") == node:
+                continue
+            if parent.type in {"attribute", "keyword_argument"}:
+                field_name = "attribute" if parent.type == "attribute" else "name"
+                if parent.child_by_field_name(field_name) == node:
+                    continue
+            # Refuse references as well as bindings when their meaning is unresolved.
+            return False
+        pending.extend(node.named_children)
+    return True
+
+
 def plain_string(node: Node) -> bool:
     if node.type != "string":
         return False
@@ -121,6 +165,7 @@ class Scope:
     sqlite_imported: bool = False
     flask_names: frozenset[bytes] = frozenset()
     values: dict[bytes, Value] = field(default_factory=dict)
+    builtin_open: bool = True
 
     @property
     def flask_request_available(self) -> bool:
@@ -190,7 +235,11 @@ class PythonAnalysis:
         )
         if self.unresolved_scope(root, module=True, flask_names=flask_names):
             return
-        self.block(root, Scope("<module>"), module=True)
+        self.block(
+            root,
+            Scope("<module>", builtin_open=builtin_open_available(root, module=True)),
+            module=True,
+        )
 
     def unresolved_scope(self, node: Node, *, module: bool, flask_names: frozenset[bytes]) -> bool:
         ambiguous = ambiguous_binding(node, module=module, flask_names=flask_names)
@@ -270,7 +319,16 @@ class PythonAnalysis:
         if not self.unresolved_scope(definition, module=False, flask_names=scope.flask_names):
             inner = definition.child_by_field_name("body")
             assert inner is not None
-            self.block(inner, Scope(symbol.decode(), scope.sqlite_imported, scope.flask_names))
+            self.block(
+                inner,
+                Scope(
+                    symbol.decode(),
+                    scope.sqlite_imported,
+                    scope.flask_names,
+                    builtin_open=scope.builtin_open
+                    and builtin_open_available(definition, module=False),
+                ),
+            )
 
     def flask_route(self, decorator: Node, scope: Scope) -> bool:
         (expression,) = children(decorator)
@@ -402,6 +460,8 @@ class PythonAnalysis:
         args = node.child_by_field_name("arguments")
         assert target is not None and args is not None
         arguments = children(args)
+        if target.type == "identifier" and text(target) == b"open":
+            return self.open_read(node, arguments, scope, depth)
         if target.type == "identifier" and text(target) == b"input":
             if not arguments or (len(arguments) == 1 and plain_string(arguments[0])):
                 return self.source(node, "input")
@@ -455,8 +515,36 @@ class PythonAnalysis:
             return Value()
         raise Unsupported(node, "Unresolved Python call; remaining path skipped.")
 
-    def emit(self, scope: Scope, sink: Node, query: Value, symbol: str) -> None:
-        rule = PYTHON_SQL
+    def open_read(self, node: Node, arguments: list[Node], scope: Scope, depth: int) -> Value:
+        if not scope.builtin_open:
+            raise Unsupported(node, "Cannot establish an unshadowed builtin open.")
+        if not 1 <= len(arguments) <= 2 or arguments[0].type in {
+            "keyword_argument",
+            "list_splat",
+            "dictionary_splat",
+        }:
+            raise Unsupported(node, "Expected a positional file path and an optional read mode.")
+        if len(arguments) == 2:
+            mode = arguments[1]
+            if (
+                mode.type == "keyword_argument"
+                and text(mode.child_by_field_name("name")) == b"mode"
+            ):
+                value = mode.child_by_field_name("value")
+                assert value is not None
+                mode = value
+            # shortcut: exact unprefixed literals only, expand if broader modes are required.
+            if text(mode) not in {b"'r'", b'"r"', b"'rt'", b'"rt"', b"'rb'", b'"rb"'}:
+                raise Unsupported(node, "Only exact literal read modes r, rt and rb are supported.")
+        path = self.evaluate(arguments[0], scope, depth + 1)
+        # The shared flow retains one actual source witness, not all mixed sources.
+        if path.flow and path.flow[0].symbol.startswith("flask."):
+            self.emit(scope, node, path, "builtins.open", PYTHON_PATH)
+        return Value()
+
+    def emit(
+        self, scope: Scope, sink: Node, query: Value, symbol: str, rule: Rule = PYTHON_SQL
+    ) -> None:
         identity = hashlib.sha256(
             b"\0".join(
                 (
@@ -482,6 +570,12 @@ class PythonAnalysis:
             if flask_source
             else "Review reachability and the trust boundary of interactive input."
         )
+        if rule == PYTHON_PATH:
+            api_scope = "Syntactic API model assumes standard Flask and builtin open at runtime."
+            boundary = (
+                "Review the active Flask request context, argument presence, reachability and "
+                "path containment; only the first actual source witness is retained."
+            )
         flow = [
             *query.flow,
             FlowNode(kind="sink", symbol=symbol, location=location),
