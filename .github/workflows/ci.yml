@@ -156,7 +156,7 @@ jobs:
           mkdir -p ci-reports
           uv run --no-sync traceward scan fixtures/java --format sarif --fail-on none --output ci-reports/java.sarif
           uv run --no-sync traceward scan fixtures/python/concatenated.py --format sarif --fail-on none --output ci-reports/python.sarif
-          for fixture in flask-sqlite javascript typescript; do
+          for fixture in flask-sqlite flask-paths javascript typescript; do
             uv run --no-sync traceward scan "fixtures/$fixture" \
               --format sarif --fail-on none --output "ci-reports/$fixture.sarif"
           done
@@ -178,6 +178,7 @@ jobs:
               ("java", "java.sql.concatenated-untrusted-input", 2),
               ("python", "python.sqlite.concatenated-input", 1),
               ("flask-sqlite", "python.sqlite.concatenated-input", 2),
+              ("flask-paths", "python.filesystem.untrusted-read-path", 4),
               ("javascript", "javascript.sqlite.concatenated-argv", 2),
               ("typescript", "typescript.sqlite.concatenated-argv", 2),
           ]:

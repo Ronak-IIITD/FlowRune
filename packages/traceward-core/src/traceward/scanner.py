@@ -83,11 +83,14 @@ LIMITATIONS = {
         "Complex guards, loops, fields, receiver aliases and interprocedural flow are unsupported.",
     ),
     "python": (
-        "Experimental Python CWE-89 subset. Real-world precision and recall are unmeasured.",
+        "Experimental Python CWE-89 and CWE-22 subsets. "
+        "Real-world precision and recall are unmeasured.",
         "Tracks input() and Flask request.args through + and f-strings to sqlite3 execute() calls.",
         "F-string fields must be known strings. "
         "Conversions, format specs and debug fields are unsupported.",
-        "Other web inputs, branches and interprocedural flow are outside this rule.",
+        "CWE-22 tracks Flask request.args to the positional path of builtins.open() "
+        "in bounded read modes, not general filesystem access or containment validation.",
+        "Other web inputs, branches and interprocedural flow are outside these rules.",
     ),
     "javascript": (
         "Experimental JavaScript CWE-89 subset; no external precision/recall evaluation yet.",
@@ -147,6 +150,11 @@ def finish(result: ScanResult, start: float) -> ScanResult:
     )
     if not result.coverage.supported_checks:
         result.coverage.unsupported_checks.insert(0, "CWE-89")
+    result.coverage.unsupported_checks = [
+        cwe
+        for cwe in result.coverage.unsupported_checks
+        if cwe not in result.coverage.supported_checks
+    ]
     result.coverage.limitations = list(
         dict.fromkeys(note for lang in languages for note in LIMITATIONS.get(lang, ()))
     )

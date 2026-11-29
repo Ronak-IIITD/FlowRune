@@ -67,10 +67,11 @@ def sarif_log(result: ScanResult, status: int) -> dict[str, object]:
     applicable = [
         rule for rule in RULES.values() if rule.language in result.coverage.languages_detected
     ]
-    # Preserve the category used by existing Java-only SARIF uploads.
+    # Legacy upload IDs are opaque compatibility keys, not claims of CWE-89-only coverage.
     category = "local-cwe89/"
-    if len(applicable) == 1:
-        category = f"{applicable[0].language}-cwe89/"
+    languages = {rule.language for rule in applicable}
+    if len(languages) == 1:
+        category = f"{next(iter(languages))}-cwe89/"
     rule_indexes = {rule.id: index for index, rule in enumerate(applicable)}
     rules = [
         {

@@ -10,6 +10,7 @@ from fastapi import Request, Response
 from fastapi.testclient import TestClient
 from starlette.types import Message
 from traceward.models import ScanResult
+from traceward.sarif import sarif_log
 from traceward_api.app import MAX_BODY, MAX_SOURCE, app
 from traceward_api.limits import MAX_RESULT
 
@@ -32,6 +33,8 @@ FIXTURES = Path(__file__).resolve().parents[3] / "fixtures"
         ("python/parameterized.py", 0),
         ("flask-sqlite/concatenated.py", 1),
         ("flask-sqlite/parameterized.py", 0),
+        ("flask-paths/untrusted_read.py", 1),
+        ("flask-paths/fixed_read.py", 0),
         ("javascript/concatenated.js", 1),
         ("javascript/parameterized.js", 0),
         ("typescript/concatenated.ts", 1),
@@ -68,8 +71,30 @@ def test_cli_and_api_agree(tmp_path: Path, name: str, count: int) -> None:
     assert result.diagnostics == cli_result.diagnostics
     assert result.summary == cli_result.summary
     assert result.summary.files_analyzed == 1 and result.summary.errors == 0
-    if source.parent.name == "flask-sqlite":
+    if source.parent.name in {"flask-sqlite", "flask-paths"}:
         assert not result.diagnostics
+    if source.parent.name == "flask-paths":
+        assert result.coverage.supported_checks == ["CWE-22", "CWE-89"]
+        assert "CWE-22" not in result.coverage.unsupported_checks
+        for finding in result.findings:
+            assert finding.rule_id == "python.filesystem.untrusted-read-path"
+            assert finding.cwe == ["CWE-22"]
+            assert finding.evidence.flow[-1].symbol == "builtins.open"
+
+
+def test_file_read_sarif_matches_api_result(tmp_path: Path) -> None:
+    code = (FIXTURES / "flask-paths/untrusted_read.py").read_text()
+    source = tmp_path / "snippet.py"
+    source.write_text(code)
+    response = client.post(ENDPOINT, json={"language": "python", "code": code})
+    assert response.status_code == 200
+    result = ScanResult.model_validate(response.json())
+    cli = subprocess.run(
+        ["traceward", "scan", str(source), "--format", "sarif"], capture_output=True, text=True
+    )
+    assert cli.returncode == 1
+    assert json.loads(cli.stdout) == sarif_log(result, 1)
+    assert result.summary.findings == 1 and not result.diagnostics
 
 
 @pytest.mark.parametrize(
@@ -150,11 +175,14 @@ def test_documented_routes_and_capabilities() -> None:
     rules = client.get("/api/v1/capabilities").json()["rules"]
     languages = ["java", "javascript", "python", "typescript"]
     assert {rule["language"] for rule in rules} == set(languages)
-    for rule in rules:
-        cli = subprocess.check_output(
-            ["traceward", "rules", "list", "--language", rule["language"]]
-        )
-        assert rule == json.loads(cli)
+    for language in languages:
+        expected = [rule for rule in rules if rule["language"] == language]
+        cli = subprocess.check_output(["traceward", "rules", "list", "--language", language])
+        assert json.loads(cli) == (expected[0] if len(expected) == 1 else expected)
+    assert {rule["cwe"] for rule in rules if rule["language"] == "python"} == {
+        "CWE-22",
+        "CWE-89",
+    }
     spec = client.get("/openapi.json").json()["paths"][ENDPOINT]["post"]
     schema = spec["requestBody"]["content"]["application/json"]["schema"]
     assert schema["properties"]["language"]["enum"] == languages

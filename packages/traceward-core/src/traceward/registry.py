@@ -34,6 +34,7 @@ def load_rules(manifest: bytes) -> MappingProxyType[str, Rule]:
 RULES = load_rules(files("traceward").joinpath("rules.json").read_bytes())
 JAVA_SQL = RULES["java.sql.concatenated-untrusted-input"]
 PYTHON_SQL = RULES["python.sqlite.concatenated-input"]
+PYTHON_PATH = RULES["python.filesystem.untrusted-read-path"]
 NODE_SQL = {
     language: RULES[f"{language}.sqlite.concatenated-argv"]
     for language in ("javascript", "typescript")

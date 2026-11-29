@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "traceward-core"
 version = "0.1.0"
-description = "Experimental evidence-first multi-language SQL injection scanner"
+description = "Experimental evidence-first, multi-language static vulnerability scanner"
 requires-python = ">=3.11,<3.15"
 dependencies = [
     "tree-sitter==0.25.2",

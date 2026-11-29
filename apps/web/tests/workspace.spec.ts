@@ -85,11 +85,18 @@ test("coverage opens separately without losing the mobile workspace draft", asyn
     "_blank",
   );
   for (const language of ["Java", "Python", "JavaScript", "TypeScript"]) {
-    const capability = coverage.getByRole("row").filter({
-      has: coverage.getByRole("cell", { name: language, exact: true }),
-    });
+    const capability = coverage
+      .getByRole("row")
+      .filter({ has: coverage.getByRole("cell", { name: language, exact: true }) })
+      .filter({ has: coverage.getByRole("cell", { name: "CWE-89", exact: true }) });
     await expect(capability.getByRole("cell", { name: "CWE-89", exact: true })).toBeVisible();
   }
+  const pathCapability = coverage.getByRole("row").filter({
+    has: coverage.getByRole("cell", { name: "CWE-22", exact: true }),
+  });
+  await expect(pathCapability.getByRole("cell", { name: "Python", exact: true })).toBeVisible();
+  await expect(coverage.getByText("python.filesystem.untrusted-read-path")).toBeVisible();
+  await expect(coverage.getByText(/does not validate path containment/)).toBeVisible();
   await coverage.getByRole("link", { name: "Return to scan workspace" }).click();
   await expect(coverage.getByRole("textbox", { name: "Java source code" })).toBeVisible();
   await coverage.close();
@@ -355,9 +362,11 @@ test("switching languages preserves drafts and provides SQLite evidence and reme
   await expect(python.locator(".cm-line").last()).toHaveText("# local draft");
   await page.getByRole("button", { name: "Parameterized" }).click();
   await page.getByRole("button", { name: "Scan Python" }).click();
-  await expect(page.getByRole("heading", { name: "No SQL injection paths found" })).toBeVisible();
   await expect(
-    page.getByText(/experimental rule checks a limited set of Python flows/),
+    page.getByRole("heading", { name: "No supported vulnerability paths found" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/experimental scan covers a limited set of Python SQL injection and file-read/),
   ).toBeVisible();
 });
 
@@ -390,6 +399,8 @@ def lookup():
   await editor.fill(`${handler}
     db.execute('SELECT name FROM sqlite_schema WHERE name = ?', (name,))`);
   await scan.click();
-  await expect(page.getByRole("heading", { name: "No SQL injection paths found" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "No supported vulnerability paths found" }),
+  ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Diagnostics" })).toHaveCount(0);
 });

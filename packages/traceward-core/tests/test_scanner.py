@@ -1,14 +1,17 @@
 import json
 import os
 import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
-from traceward.cli import exit_code
+from traceward.cli import exit_code, main, render_text
 from traceward.java import JavaAnalysis
 from traceward.models import ScanResult
-from traceward.scanner import MAX_FILE_BYTES, scan_path, scan_snippet
+from traceward.registry import RULES, SUPPORTED_LANGUAGES
+from traceward.scanner import MAX_FILE_BYTES, finish, new_result, scan_path, scan_snippet
 
 ROOT = Path(__file__).resolve().parents[3]
 PARAMS = "HttpServletRequest request, Statement statement, Connection connection"
@@ -185,6 +188,62 @@ def test_exit_codes() -> None:
     assert exit_code(scan_snippet("class {"), "high", "medium", True) == 2
 
 
+@pytest.mark.parametrize(
+    "languages",
+    [[], ["go"], ["java"], ["javascript"], ["typescript"], ["python"], ["java", "python"]],
+)
+def test_coverage_removes_only_supported_cwes(languages: list[str]) -> None:
+    result = new_result("snippet")
+    original_unsupported = result.coverage.unsupported_checks.copy()
+    result.coverage.languages_detected = languages
+    finish(result, time.monotonic())
+    supported = (
+        ["CWE-22", "CWE-89"]
+        if "python" in languages
+        else (["CWE-89"] if SUPPORTED_LANGUAGES.intersection(languages) else [])
+    )
+    assert result.coverage.supported_checks == supported
+    assert result.coverage.unsupported_checks == (
+        ([] if supported else ["CWE-89"])
+        + [cwe for cwe in original_unsupported if cwe not in supported]
+    )
+    assert not set(supported).intersection(result.coverage.unsupported_checks)
+    if "python" in languages:
+        assert any(
+            "CWE-22 tracks Flask request.args to the positional path of builtins.open()" in note
+            for note in result.coverage.limitations
+        )
+
+
+@pytest.mark.parametrize("language", ["java", "python"])
+def test_rules_list_is_one_json_document(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    language: str,
+) -> None:
+    monkeypatch.setattr("sys.argv", ["traceward", "rules", "list", "--language", language])
+    assert main() == 0
+    rules = json.loads(capsys.readouterr().out)
+    expected = [rule.model_dump() for rule in RULES.values() if rule.language == language]
+    assert rules == (expected[0] if len(expected) == 1 else expected)
+    if language == "java":
+        assert isinstance(rules, dict)
+        assert rules["id"] == "java.sql.concatenated-untrusted-input"
+    else:
+        assert isinstance(rules, list)
+        assert {rule["cwe"] for rule in rules} == {"CWE-22", "CWE-89"}
+
+
+def test_text_uses_finding_cwes_and_vulnerability_scanner_banner() -> None:
+    result = scan_path(ROOT / "fixtures/java/Vulnerable.java")
+    result.findings[0].cwe = ["CWE-22", "CWE-89"]
+    text = render_text(result)
+    assert "static vulnerability scanner" in text
+    assert "HIGH CWE-22, CWE-89" in text
+    help_output = subprocess.check_output(["traceward", "--help"], text=True)
+    assert "static vulnerability scanner" in help_output
+
+
 def test_installed_cli(tmp_path: Path) -> None:
     for command in [["--version"], ["doctor"], ["rules", "list", "--language", "java"]]:
         run = subprocess.run(["traceward", *command], capture_output=True, text=True)
@@ -214,7 +273,12 @@ def test_installed_cli(tmp_path: Path) -> None:
     "source_case", ["valid", "invalid", "language-filter", "exclude", "default-exclude", "go"]
 )
 def test_cli_output_preserves_source_aliases(
-    tmp_path: Path, scan_kind: str, alias: str, source_case: str
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    scan_kind: str,
+    alias: str,
+    source_case: str,
 ) -> None:
     root = tmp_path / "project"
     directory = root / ("node_modules" if source_case == "default-exclude" else "nested")
@@ -235,27 +299,34 @@ def test_cli_output_preserves_source_aliases(
     elif source_case == "exclude":
         args = ["--exclude", source.name if scan_kind == "file" else directory.name]
 
-    run = subprocess.run(
-        [
-            "traceward",
-            "scan",
-            str(source if scan_kind == "file" else root),
-            "--output",
-            str(output),
-            *args,
-        ],
-        capture_output=True,
-        text=True,
-    )
+    command = [
+        "traceward",
+        "scan",
+        str(source if scan_kind == "file" else root),
+        "--output",
+        str(output),
+        *args,
+    ]
+    monkeypatch.setattr(sys, "argv", command)
+    status = main()
+    captured = capsys.readouterr()
+    if (scan_kind, alias, source_case) == ("file", "same", "valid"):
+        run = subprocess.run(command, capture_output=True, text=True)
+        assert (run.returncode, run.stdout, run.stderr) == (status, captured.out, captured.err)
 
     assert source.read_bytes() == output.read_bytes() == original
-    assert run.returncode == 2
-    assert run.stdout == ""
-    assert "Unsafe report output:" in run.stderr
+    assert status == 2
+    assert captured.out == ""
+    assert "Unsafe report output:" in captured.err
 
 
 @pytest.mark.parametrize("source_case", ["unknown", "symlink", "missing"])
-def test_cli_output_preserves_rejected_input(tmp_path: Path, source_case: str) -> None:
+def test_cli_output_preserves_rejected_input(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    source_case: str,
+) -> None:
     source = tmp_path / ("input.txt" if source_case == "unknown" else "Demo.java")
     original = b"class Demo {}\r\n"
     target = tmp_path / "target.java"
@@ -265,23 +336,28 @@ def test_cli_output_preserves_rejected_input(tmp_path: Path, source_case: str) -
     elif source_case != "missing":
         source.write_bytes(original)
 
-    run = subprocess.run(
-        ["traceward", "scan", str(source), "--output", str(source)],
-        capture_output=True,
-        text=True,
-    )
+    monkeypatch.setattr(sys, "argv", ["traceward", "scan", str(source), "--output", str(source)])
+    status = main()
+    captured = capsys.readouterr()
 
     if source_case == "missing":
         assert not source.exists()
     else:
         assert source.read_bytes() == original
-    assert run.returncode == 2
-    assert "Unsafe report output:" in run.stderr
+    assert status == 2
+    assert captured.out == ""
+    assert "Unsafe report output:" in captured.err
 
 
 @pytest.mark.parametrize("scan_kind", ["file", "directory"])
 @pytest.mark.parametrize("link_kind", ["symlink", "hardlink"])
-def test_cli_output_rejects_linked_reports(tmp_path: Path, scan_kind: str, link_kind: str) -> None:
+def test_cli_output_rejects_linked_reports(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    scan_kind: str,
+    link_kind: str,
+) -> None:
     root = tmp_path / "project"
     root.mkdir()
     source = root / "Demo.java"
@@ -295,7 +371,9 @@ def test_cli_output_rejects_linked_reports(tmp_path: Path, scan_kind: str, link_
     else:
         output.hardlink_to(previous_report)
 
-    run = subprocess.run(
+    monkeypatch.setattr(
+        sys,
+        "argv",
         [
             "traceward",
             "scan",
@@ -303,20 +381,26 @@ def test_cli_output_rejects_linked_reports(tmp_path: Path, scan_kind: str, link_
             "--output",
             str(output),
         ],
-        capture_output=True,
-        text=True,
     )
+    status = main()
+    captured = capsys.readouterr()
 
     assert output.read_bytes() == previous_report.read_bytes() == original
-    assert run.returncode == 2
-    assert "Unsafe report output:" in run.stderr
+    assert status == 2
+    assert captured.out == ""
+    assert "Unsafe report output:" in captured.err
 
 
 @pytest.mark.parametrize("inside_root", [False, True])
 @pytest.mark.parametrize("existing", [False, True])
 @pytest.mark.parametrize("output_format", ["text", "json", "sarif"])
 def test_cli_output_allows_reports(
-    tmp_path: Path, inside_root: bool, existing: bool, output_format: str
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    inside_root: bool,
+    existing: bool,
+    output_format: str,
 ) -> None:
     root = tmp_path / "project"
     root.mkdir()
@@ -327,7 +411,9 @@ def test_cli_output_allows_reports(
     if existing:
         output.write_bytes(b"previous report")
 
-    run = subprocess.run(
+    monkeypatch.setattr(
+        sys,
+        "argv",
         [
             "traceward",
             "scan",
@@ -337,12 +423,12 @@ def test_cli_output_allows_reports(
             "--output",
             str(output),
         ],
-        capture_output=True,
-        text=True,
     )
+    status = main()
+    captured = capsys.readouterr()
 
-    assert run.returncode == 0
-    assert run.stdout == run.stderr == ""
+    assert status == 0
+    assert captured.out == captured.err == ""
     assert source.read_bytes() == original
     report = output.read_text()
     if output_format == "json":
@@ -354,20 +440,28 @@ def test_cli_output_allows_reports(
 
 
 @pytest.mark.parametrize("output_kind", ["directory", "missing-parent"])
-def test_cli_output_write_errors(tmp_path: Path, output_kind: str) -> None:
+def test_cli_output_write_errors(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    output_kind: str,
+) -> None:
     source = tmp_path / "Demo.java"
     original = b"class Demo {}\r\n"
     source.write_bytes(original)
     output = tmp_path if output_kind == "directory" else tmp_path / "missing" / "report.json"
 
-    run = subprocess.run(
+    monkeypatch.setattr(
+        sys,
+        "argv",
         ["traceward", "scan", str(source), "--output", str(output)],
-        capture_output=True,
-        text=True,
     )
+    status = main()
+    captured = capsys.readouterr()
 
-    assert run.returncode == 2
-    assert "Cannot write report output." in run.stderr
+    assert status == 2
+    assert captured.out == ""
+    assert "Cannot write report output." in captured.err
     assert source.read_bytes() == original
 
 
@@ -568,7 +662,8 @@ def test_mixed_directory_and_explicit_language(
         0,
     )
     assert result.coverage.languages_detected == ["java", "javascript", "python", "typescript"]
-    assert result.coverage.supported_checks == ["CWE-89"]
+    assert result.coverage.supported_checks == ["CWE-22", "CWE-89"]
+    assert "CWE-22" not in result.coverage.unsupported_checks
     assert {f.location.path for f in result.findings} == {
         "demo.py",
         "demo.java",
