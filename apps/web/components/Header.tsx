@@ -11,7 +11,7 @@ export default function Header({ signedIn }: { signedIn: boolean }) {
   return (
     <header className={home ? "tw-header tw-header-landing" : "tw-header"}>
       <div className="tw-header-inner">
-        <Link href="/" className="tw-wordmark" aria-label="TraceWard home">
+        <Link href="/" className="tw-wordmark" aria-label="FlowRune home">
           <svg className="tw-mark" viewBox="0 0 32 36" aria-hidden="true" fill="none">
             <path d="M16 2 29 7v10c0 7.7-5.5 13-13 17C8.5 30 3 24.7 3 17V7Z" fill="currentColor" />
             <path
@@ -21,7 +21,7 @@ export default function Header({ signedIn }: { signedIn: boolean }) {
               strokeLinecap="square"
             />
           </svg>
-          TraceWard
+          FlowRune
         </Link>
         <nav className="tw-navigation" aria-label="Main">
           {signedIn && (

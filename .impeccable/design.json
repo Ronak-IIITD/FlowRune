@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-28T09:54:52.185Z",
-  "title": "Design System: TraceWard",
+  "title": "Design System: FlowRune",
   "extensions": {
     "colorMeta": {
       "primary": {
@@ -667,7 +667,7 @@
       "kind": "input",
       "refersTo": "input-key",
       "description": "A native password field and Show/Hide control within one focus boundary. The preview is static; the application wires the visibility toggle.",
-      "html": "<label class=\"ds-key-label\" for=\"ds-workspace-key\">Workspace key</label><div class=\"ds-key\"><input id=\"ds-workspace-key\" type=\"password\" aria-describedby=\"ds-key-hint\"/><button class=\"ds-toggle\" type=\"button\">Show</button></div><p class=\"ds-key-hint\" id=\"ds-key-hint\">Use your configured key or the key printed when you started TraceWard.</p>",
+      "html": "<label class=\"ds-key-label\" for=\"ds-workspace-key\">Workspace key</label><div class=\"ds-key\"><input id=\"ds-workspace-key\" type=\"password\" aria-describedby=\"ds-key-hint\"/><button class=\"ds-toggle\" type=\"button\">Show</button></div><p class=\"ds-key-hint\" id=\"ds-key-hint\">Use your configured key or the key printed when you started FlowRune.</p>",
       "css": ".ds-key-label { display: block; margin-bottom: 6px; color: var(--text, #f1f4f6); font: 650 13px/1.55 Geist, Inter, system-ui, sans-serif; } .ds-key { display: flex; align-items: stretch; overflow: hidden; border: 1px solid var(--field-border, #66717c); border-radius: 7px; background: var(--panel, #15191e); } .ds-key:focus-within { border-color: var(--accent, #69e6ba); outline: 2px solid var(--accent, #69e6ba); outline-offset: 2px; } .ds-key input { width: 100%; min-width: 0; padding: 11px 12px; color: var(--text, #f1f4f6); background: transparent; border: 0; font: 400 15px/1.55 \"Geist Mono\", \"JetBrains Mono\", ui-monospace, monospace; } .ds-key input:focus { outline: 0; } .ds-toggle { min-width: 58px; border: 0; border-left: 1px solid var(--line, #333a42); border-radius: 0; padding: 7px 12px; background: transparent; color: var(--secondary, #ccd2d8); font: 550 13px/1.55 Geist, Inter, system-ui, sans-serif; cursor: pointer; transition: background 160ms, border-color 160ms, transform 160ms; } .ds-toggle:hover:enabled { color: var(--text, #f1f4f6); background: var(--raised, #242a31); border-color: #55606a; } .ds-toggle:focus-visible { outline: 2px solid var(--accent, #69e6ba); outline-offset: -3px; } .ds-toggle:active:enabled { transform: translateY(1px); } .ds-key-hint { margin: 10px 0 0; color: var(--muted, #a2adb7); font: 400 13px/1.55 Geist, Inter, system-ui, sans-serif; }"
     },
     {
@@ -713,7 +713,7 @@
   ],
   "narrative": {
     "northStar": "Evidence notebook",
-    "overview": "TraceWard places source code beside an inspectable record of what the scanner\nobserved. The visual language is calm and technical: dark graphite surfaces,\nclear type, compact controls, and distinct source, propagation, and sink marks.\nThe workspace gives evidence room without turning each datum into a separate card.\n\nComponents feel restrained and technical. Tonal layers with subtle ambient depth\nseparate the working areas; borders and typography carry most of the hierarchy.\nThe public landing and sign-in pages use the existing lighthouse image and larger\ntype. That imagery is a page-specific expression, not a background for the scanner.",
+    "overview": "FlowRune places source code beside an inspectable record of what the scanner\nobserved. The visual language is calm and technical: dark graphite surfaces,\nclear type, compact controls, and distinct source, propagation, and sink marks.\nThe workspace gives evidence room without turning each datum into a separate card.\n\nComponents feel restrained and technical. Tonal layers with subtle ambient depth\nseparate the working areas; borders and typography carry most of the hierarchy.\nThe public landing and sign-in pages use the existing lighthouse image and larger\ntype. That imagery is a page-specific expression, not a background for the scanner.",
     "keyCharacteristics": [
       "One dark theme, a signal-mint action accent, and separate status colors.",
       "Geist for interface text; Geist Mono for the editor and explicit technical labels.",

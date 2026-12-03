@@ -11,7 +11,7 @@ export default function Home() {
         <div className="public-frame landing-layout">
           <div className="landing-copy">
             <p className="public-kicker">Local static analysis</p>
-            <h1 id="landing-title">TraceWard</h1>
+            <h1 id="landing-title">FlowRune</h1>
             <p className="landing-tagline">Trace the risk. Secure the code.</p>
             <p className="landing-description">
               Follow untrusted input to SQL queries and Python file reads. See the source lines

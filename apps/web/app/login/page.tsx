@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { hasWorkspaceSession, workspaceConfigured } from "@/lib/workspace-session";
 import SignInForm from "./SignInForm";
 
-export const metadata: Metadata = { title: "Sign in · TraceWard" };
+export const metadata: Metadata = { title: "Sign in · FlowRune" };
 
 export default async function Login() {
   if (await hasWorkspaceSession()) redirect("/workspace");
@@ -15,7 +15,7 @@ export default async function Login() {
       <div className="entry-scene" aria-hidden="true">
         <Image src="/images/lighthouse.webp" fill unoptimized alt="" />
         <div className="entry-scene-note">
-          <span>TraceWard / Local analysis</span>
+          <span>FlowRune / Local analysis</span>
           <strong>Keep the evidence close.</strong>
         </div>
       </div>
@@ -30,12 +30,12 @@ export default async function Login() {
             <SignInForm />
           ) : (
             <div className="entry-setup">
-              Start TraceWard with <code>./start.sh</code> from the project directory to generate a
+              Start FlowRune with <code>./start.sh</code> from the project directory to generate a
               workspace key, then reload this page.
             </div>
           )}
           <Link href="/" className="entry-back">
-            Back to TraceWard
+            Back to FlowRune
           </Link>
         </div>
       </section>

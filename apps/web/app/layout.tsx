@@ -6,7 +6,7 @@ import "./navigation.css";
 import "./public.css";
 
 export const metadata: Metadata = {
-  title: "TraceWard · Code security workspace",
+  title: "FlowRune · Code security workspace",
   description:
     "Inspect SQL injection candidates in Java, Python, JavaScript, and TypeScript, plus Python file-read path traversal candidates.",
 };
@@ -34,7 +34,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             Local processing · Source stays in memory
           </span>
           <span>
-            TraceWard <b aria-hidden="true">/</b> Experimental static analysis
+            FlowRune <b aria-hidden="true">/</b> Experimental static analysis
           </span>
         </footer>
       </body>

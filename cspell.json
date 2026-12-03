@@ -1,4 +1,4 @@
 {
   "version": "0.2",
-  "words": ["TraceWard", "logreg", "pydantic", "pyarrow", "tree-sitter", "uvicorn", "xgboost", "megavul", "jsonl", "mypy", "tfidf", "liblinear", "sklearn"]
+  "words": ["FlowRune", "TraceWard", "logreg", "pydantic", "pyarrow", "tree-sitter", "uvicorn", "xgboost", "megavul", "jsonl", "mypy", "tfidf", "liblinear", "sklearn"]
 }

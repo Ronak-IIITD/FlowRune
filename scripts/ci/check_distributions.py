@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def check_rejected_input(endpoint: str) -> None:
-    marker = "traceward-release-submission"
+    marker = "flowrune-release-submission"
     oversized = json.dumps(
         {"language": "python", "code": "é" * (32 * 1024) + marker}, ensure_ascii=False
     ).encode()
@@ -46,7 +46,7 @@ def check_http(bin_dir: Path, work: Path, cases: list[tuple[str, str, dict[str, 
         server = subprocess.Popen(
             [
                 bin_dir / "uvicorn",
-                "traceward_api.app:app",
+                "flowrune_api.app:app",
                 "--fd",
                 str(listener.fileno()),
                 "--no-access-log",
@@ -101,9 +101,9 @@ def check(package: Path, version: str) -> None:
         subprocess.run([*install, str(package)], cwd=work, check=True)
         assert (
             subprocess.check_output(
-                [bin_dir / "traceward", "--version"], cwd=work, text=True
+                [bin_dir / "flowrune", "--version"], cwd=work, text=True
             ).strip()
-            == f"TraceWard {version}"
+            == f"FlowRune {version}"
         )
         fixtures = [
             ("java", "java/Safe.java", 0),
@@ -135,7 +135,7 @@ def check(package: Path, version: str) -> None:
             source = work / f"snippet{suffix}"
             source.write_text(code, encoding="utf-8")
             cli = subprocess.run(
-                [bin_dir / "traceward", "scan", source.name, "--format", "json"],
+                [bin_dir / "flowrune", "scan", source.name, "--format", "json"],
                 cwd=work,
                 capture_output=True,
             )
@@ -152,9 +152,7 @@ def check(package: Path, version: str) -> None:
                 assert report["summary"]["errors"] == 0 and not report["diagnostics"]
                 assert len(report["findings"]) == expected
             api_cases.append((language, code, report))
-        subprocess.run(
-            [*install, f"traceward-core[api] @ {package.as_uri()}"], cwd=work, check=True
-        )
+        subprocess.run([*install, f"flowrune-core[api] @ {package.as_uri()}"], cwd=work, check=True)
         check_http(bin_dir, work, api_cases)
 
 

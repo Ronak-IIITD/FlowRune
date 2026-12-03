@@ -1,4 +1,4 @@
-# TraceWard frontend audit
+# FlowRune frontend audit
 
 Target: `apps/web/app` and its shared components, against [DESIGN.md](../DESIGN.md).
 Baseline: `e18ec3c`. Scope: landing, sign-in, workspace, and methodology.

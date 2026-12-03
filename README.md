@@ -1,8 +1,8 @@
-# TraceWard
+# FlowRune
 
 **Trace the risk. Secure the code.**
 
-TraceWard traces untrusted input to risky operations in source code. It scans
+FlowRune traces untrusted input to risky operations in source code. It scans
 Java, Python, JavaScript and TypeScript for selected SQL injection paths (CWE-89),
 and Python for selected file-read path traversal paths (CWE-22). Findings show
 source locations from input to the operation. The CLI and snippet API share a
@@ -18,7 +18,7 @@ From the repository root, run:
 ```
 
 Open <http://127.0.0.1:3000>, select **Open workspace**, and sign in with the key
-printed in the terminal that started TraceWard. Choose a language and select
+printed in the terminal that started FlowRune. Choose a language and select
 **Try the vulnerable example**. Select a finding or trace step to highlight its source in the editor.
 Open **Suggested fix** for rule-specific guidance and a copyable example for
 SQL findings. Use **Ctrl+Enter**
@@ -32,10 +32,10 @@ It requires uv, Node.js 22 or later, and [Bun](https://bun.com/) 1.4.4 or later.
 The dashboard toolchain is verified on Linux x64.
 
 Each interactive launch generates a fresh workspace key. For a non-interactive
-launch or when starting Next.js separately, set `TRACEWARD_WORKSPACE_KEY` to a
+launch or when starting Next.js separately, set `FLOWRUNE_WORKSPACE_KEY` to a
 private, random 32–256 byte value. The session expires after eight hours. A new
 key invalidates previous sessions. Run the web app and scanner on loopback for
-local use. For an HTTPS environment, set `TRACEWARD_SECURE_COOKIES=1` to require
+local use. For an HTTPS environment, set `FLOWRUNE_SECURE_COOKIES=1` to require
 HTTPS for the session cookie.
 
 ### Local pre-push checks
@@ -51,23 +51,23 @@ Install [uv](https://docs.astral.sh/uv/), then from this directory:
 
 ```sh
 uv sync --locked --python 3.12
-uv run traceward --version
-uv run traceward doctor
-uv run traceward scan fixtures/javascript/concatenated.js
+uv run flowrune --version
+uv run flowrune doctor
+uv run flowrune scan fixtures/javascript/concatenated.js
 # Expected exit 1: a candidate at the SQLite prepare call.
-uv run traceward scan fixtures/typescript/parameterized.ts
+uv run flowrune scan fixtures/typescript/parameterized.ts
 # Expected exit 0: the prepared statement binds the argument separately.
-uv run traceward rules list --language python
-uv run traceward scan fixtures/python/concatenated.py
+uv run flowrune rules list --language python
+uv run flowrune scan fixtures/python/concatenated.py
 # Expected exit 1: one candidate at the SQLite execute call on line 8.
-uv run traceward scan fixtures/python/parameterized.py
+uv run flowrune scan fixtures/python/parameterized.py
 # Expected exit 0: the constant query binds the value separately.
-uv run traceward rules list --language java
-uv run traceward scan fixtures/java/Vulnerable.java
+uv run flowrune rules list --language java
+uv run flowrune scan fixtures/java/Vulnerable.java
 # Expected exit 1: one experimental CWE-89 candidate at line 8.
-uv run traceward scan fixtures/java/Safe.java
+uv run flowrune scan fixtures/java/Safe.java
 # Expected exit 0: no supported findings; coverage remains partial.
-uv run traceward scan fixtures/java --format json --output traceward-results.json
+uv run flowrune scan fixtures/java --format json --output flowrune-results.json
 ```
 
 The initial supported OS is Linux. Python 3.11–3.14 is supported by the package;
@@ -78,7 +78,7 @@ in a class and method). No Java runtime is required.
 
 ```python
 from pathlib import Path
-from traceward.scanner import scan_path, scan_snippet
+from flowrune.scanner import scan_path, scan_snippet
 
 result = scan_path(Path("fixtures/java"))
 print(result.model_dump_json(indent=2))
@@ -97,7 +97,7 @@ Start the optional FastAPI service on Linux, then open its interactive documenta
 at <http://127.0.0.1:8000/docs>.
 
 ```sh
-uv run --locked --extra api uvicorn traceward_api.app:app --host 127.0.0.1 --port 8000 --no-access-log
+uv run --locked --extra api uvicorn flowrune_api.app:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 In another terminal, send the same fixture through the API.
@@ -136,7 +136,7 @@ receivers, fields, framework wrappers, string builders, sanitizers and calls acr
 methods are unresolved. The rule follows nested blocks and the normal path through try-with-resources
 initializers and bodies. It recognizes explicitly declared JDBC resources and
 previously declared resource variables. To try both JDBC cases locally, run
-`.venv/bin/traceward scan fixtures/jdbc-resources`. The query in `ResourceQuery.java`
+`.venv/bin/flowrune scan fixtures/jdbc-resources`. The query in `ResourceQuery.java`
 produces one candidate at line 10. The bound parameter example produces zero.
 
 Simple `if` conditions support boolean literals, explicitly typed boolean local variables
@@ -144,7 +144,7 @@ and parameters, and parentheses around them. The scanner visits only the reachab
 known condition and analyzes unknown conditions with separate local values in each arm.
 When both arms continue, differing tainted values are dropped with a
 `BRANCH_VALUE_DIVERGENCE` diagnostic. If one arm returns or throws, the continuing arm's
-values carry forward. Try `.venv/bin/traceward scan fixtures/java-conditionals` to compare
+values carry forward. Try `.venv/bin/flowrune scan fixtures/java-conditionals` to compare
 a finding inside a branch with an example whose input and JDBC call are in opposite branches.
 
 Complex conditions, loops, plain `try` statements, and exception handlers stop analysis
@@ -196,7 +196,7 @@ inputs contribute. It never evaluates embedded expressions at runtime.
 [Python f-string semantics](https://docs.python.org/3/reference/lexical_analysis.html#f-strings) ·
 [ECMAScript template literal semantics](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-template-literals-runtime-semantics-evaluation)
 
-Run `uv run traceward scan fixtures/sql-interpolation --format json` to compare
+Run `uv run flowrune scan fixtures/sql-interpolation --format json` to compare
 the three interpolated queries with their parameterized counterparts. Expected:
 three experimental candidates across six files, exit status 1.
 
@@ -211,7 +211,7 @@ do not trigger the rule. Branches, general allowlist inference, `pathlib`,
 context managers, `os.path.join`, and writes are outside this first slice.
 String assembly keeps one input trace, so a mixed expression that retains
 interactive `input()` instead of a Flask argument is not reported by this rule.
-Run `uv run --locked traceward scan fixtures/flask-paths --format json` to
+Run `uv run --locked flowrune scan fixtures/flask-paths --format json` to
 compare a request-derived path with fixed paths and hard negatives. Expected:
 one CWE-22 candidate across four files, exit status 1. To view the same trace
 in the dashboard, select Python and paste `fixtures/flask-paths/untrusted_read.py`
@@ -238,14 +238,14 @@ precedence over strict partial coverage, then findings. Default policy is
 `--fail-on high --min-confidence medium`. `--fail-on none` disables finding-based
 failure. Confidence controls exit policy, not report visibility. `--min-confidence
 high` does not fail on the current medium-confidence candidates. YAML configuration
-is not loaded yet; supported options are listed by `traceward scan --help`.
+is not loaded yet; supported options are listed by `flowrune scan --help`.
 
 `--output` replaces an ordinary report file, but rejects destinations that could
 overwrite source. Symlink and hardlinked destinations are refused. Directory scans
 also reject source-file destinations inside the scan root, including excluded files.
 Choose a separate, single-link report file; a refused destination returns exit `2`.
 
-`traceward rules list --language python` returns a JSON array of rules. Languages
+`flowrune rules list --language python` returns a JSON array of rules. Languages
 with one registered rule still return the original single JSON object.
 
 [JSON Schema](schemas/scan-result.schema.json) is generated from Pydantic models.
@@ -261,11 +261,11 @@ Evidence stores locations and symbol names, not copied SQL or request values.
 ## SARIF export
 
 ```sh
-uv run --locked traceward scan fixtures/java --format sarif --output traceward.sarif
+uv run --locked flowrune scan fixtures/java --format sarif --output flowrune.sarif
 ```
 
-SARIF 2.1.0 includes rule metadata, stable TraceWard fingerprints, the source-to-sink
-trace, scan diagnostics and coverage. Findings appear as SARIF warnings, with TraceWard
+SARIF 2.1.0 includes rule metadata, stable FlowRune fingerprints, the source-to-sink
+trace, scan diagnostics and coverage. Findings appear as SARIF warnings, with FlowRune
 severity, confidence and evidence level recorded separately. Locations use whole lines.
 JSON retains the exact UTF-8 byte columns. The CLI applies the same exit codes in all
 formats. Use `--fail-on none` for an informational check that still fails on scan errors.
@@ -277,6 +277,19 @@ and scan `.` so paths match the repository. The package CI job publishes a sampl
 SARIF artifact after validation against the checksum-pinned OASIS schema. Uploading
 alerts requires GitHub code scanning access for the target repository.
 See [GitHub's SARIF support](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support).
+
+## Upgrading from TraceWard
+
+Run `uv sync --locked` in the updated checkout. The distribution is now
+`flowrune-core`; use `flowrune` and `flowrune-ml` for commands and
+`flowrune`, `flowrune_api` and `flowrune_ml` for Python imports. The old command
+names still work as aliases. `FLOWRUNE_WORKSPACE_KEY`, `FLOWRUNE_SECURE_COOKIES`
+and `FLOWRUNE_API_URL` take precedence over their `TRACEWARD_` equivalents.
+
+New reports identify the scanner as FlowRune. The result schema still accepts
+the old scanner name, and rule IDs and finding fingerprints are unchanged.
+SARIF includes the new tool name; consumers that group alerts by tool name may
+display it separately from earlier uploads.
 
 ## CI and release delivery
 
@@ -305,7 +318,7 @@ uv run --locked --extra api coverage report
 uv audit --locked
 uv run ruff check .
 uv run ruff format --check .
-uv run --extra api mypy packages/traceward-core/src services/api/traceward_api
+uv run --extra api mypy packages/flowrune-core/src services/api/flowrune_api
 uv build
 ```
 
@@ -325,9 +338,9 @@ four offline baselines with reproducible JSON artifacts.
 
 ## Ownership and distribution
 
-TraceWard is an independent solo-developed project. The earlier benchmark
+FlowRune is an independent solo-developed project. The earlier benchmark
 description is unverified historical reference material. The implementation and
 experiments here use their own versioned source and recorded corpus provenance.
 External data attribution and upstream license information are recorded in
-docs/evaluation/data-sources.md. A distribution license for TraceWard remains an
+docs/evaluation/data-sources.md. A distribution license for FlowRune remains an
 owner decision before publication.

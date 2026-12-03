@@ -1,6 +1,6 @@
 # Juliet Java 1.3 CWE-89
 
-TraceWard's offline pipeline builds a method corpus from [NIST SARD suite 111](https://samate.nist.gov/SARD/test-suites/111).
+FlowRune's offline pipeline builds a method corpus from [NIST SARD suite 111](https://samate.nist.gov/SARD/test-suites/111).
 The source lock records the official archive URL, license statements, size and
 published SHA-256. NIST describes the test suite as public domain in the US and
 applies CC0 1.0 to foreign rights it may claim. The downloader verifies the
@@ -14,12 +14,12 @@ Run from the repository root. Preparation and training each take a new output
 directory so earlier runs stay available.
 
 ```sh
-uv run --locked --extra ml traceward-ml fetch-juliet \
+uv run --locked --extra ml flowrune-ml fetch-juliet \
   --output data/research/juliet-java-1.3
-uv run --locked --extra ml traceward-ml prepare-juliet \
+uv run --locked --extra ml flowrune-ml prepare-juliet \
   --archive data/research/juliet-java-1.3/juliet-java-1.3.zip \
   --output data/research/juliet-prepared-v1 --seed 38
-uv run --locked --extra ml traceward-ml train \
+uv run --locked --extra ml flowrune-ml train \
   --manifest data/research/juliet-prepared-v1/manifest.json \
   --dataset data/research/juliet-prepared-v1/records.jsonl \
   --output models/local/juliet-java-cwe89-v1 \

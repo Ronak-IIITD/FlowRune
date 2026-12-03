@@ -6,18 +6,28 @@ import { testWorkspaceKey } from "./auth-fixture";
 
 const originalFetch = globalThis.fetch;
 const originalTimeout = AbortSignal.timeout;
-const originalKey = process.env.TRACEWARD_WORKSPACE_KEY;
+let original: Record<string, string | undefined>;
+const names = [
+  "FLOWRUNE_WORKSPACE_KEY",
+  "TRACEWARD_WORKSPACE_KEY",
+  "FLOWRUNE_API_URL",
+  "TRACEWARD_API_URL",
+] as const;
 const payload = { language: "java", code: "class Safe {}" };
 
 test.beforeEach(() => {
-  process.env.TRACEWARD_WORKSPACE_KEY = testWorkspaceKey;
+  original = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  for (const name of names) delete process.env[name];
+  process.env.FLOWRUNE_WORKSPACE_KEY = testWorkspaceKey;
 });
 
 test.afterEach(() => {
   globalThis.fetch = originalFetch;
   AbortSignal.timeout = originalTimeout;
-  if (originalKey === undefined) delete process.env.TRACEWARD_WORKSPACE_KEY;
-  else process.env.TRACEWARD_WORKSPACE_KEY = originalKey;
+  for (const name of names) {
+    if (original[name] === undefined) delete process.env[name];
+    else process.env[name] = original[name];
+  }
 });
 
 function request(signal?: AbortSignal) {
@@ -44,7 +54,33 @@ test("scan proxy forwards a connected request and response unchanged", async () 
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(JSON.parse(Buffer.from(forwarded!.body as Uint8Array).toString())).toEqual(payload);
   expect(forwarded!.signal?.aborted).toBe(false);
+  expect(new Headers(forwarded!.headers).get("cookie")).toBeNull();
+  expect(JSON.stringify(forwarded)).not.toContain(testWorkspaceKey);
 });
+
+for (const { canonical, legacy, expected } of [
+  {
+    canonical: "http://127.0.0.1:8200",
+    legacy: "http://127.0.0.1:8300",
+    expected: "http://127.0.0.1:8200",
+  },
+  { canonical: undefined, legacy: "http://127.0.0.1:8300", expected: "http://127.0.0.1:8300" },
+  { canonical: undefined, legacy: undefined, expected: "http://127.0.0.1:8000" },
+  { canonical: "", legacy: "http://127.0.0.1:8300", expected: undefined },
+]) {
+  test(`API origin uses nullish precedence (${canonical ?? "unset"}, ${legacy ?? "unset"})`, async () => {
+    if (canonical !== undefined) process.env.FLOWRUNE_API_URL = canonical;
+    if (legacy !== undefined) process.env.TRACEWARD_API_URL = legacy;
+    let forwarded: string | undefined;
+    globalThis.fetch = (async (input) => {
+      forwarded = String(input);
+      return Response.json({ scan_id: "configured-origin" });
+    }) as typeof fetch;
+    const response = await POST(request());
+    expect(forwarded).toBe(expected && `${expected}/api/v1/scans/snippet`);
+    expect(response.status).toBe(expected ? 200 : 503);
+  });
+}
 
 test("scan proxy aborts upstream when the client disconnects", async () => {
   const client = new AbortController();

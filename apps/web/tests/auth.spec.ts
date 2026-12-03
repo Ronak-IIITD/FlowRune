@@ -11,7 +11,9 @@ test("landing, signed workspace session and sign-out work end to end", async ({
 }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "TraceWard", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "FlowRune", exact: true })).toBeVisible();
+  await expect(page).toHaveTitle("FlowRune · Code security workspace");
+  await expect(page.getByRole("link", { name: "FlowRune home" })).toBeVisible();
   await expect(page.getByText("Source is processed in memory and never executed.")).toBeVisible();
   const artwork = page.locator('img[src="/images/lighthouse.webp"]');
   await expect(artwork).toHaveJSProperty("complete", true);
@@ -23,6 +25,7 @@ test("landing, signed workspace session and sign-out work end to end", async ({
 
   await page.getByRole("link", { name: "Open workspace" }).click();
   await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveTitle("Sign in · FlowRune");
   await page.screenshot({ path: testInfo.outputPath("sign-in-desktop.png") });
   const field = page.getByLabel("Workspace key", { exact: true });
   const submit = page.getByRole("button", { name: "Sign in", exact: true });
@@ -34,6 +37,7 @@ test("landing, signed workspace session and sign-out work end to end", async ({
   await field.fill(testWorkspaceKey);
   await submit.click();
   await expect(page).toHaveURL(/\/workspace$/);
+  await expect(page).toHaveTitle("Scan workspace · FlowRune");
   const session = (await context.cookies()).find(({ name }) => name === "traceward_workspace");
   if (!session) throw new Error("Sign-in did not set a workspace session.");
   expect(session).toMatchObject({ httpOnly: true, sameSite: "Strict" });

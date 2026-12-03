@@ -142,7 +142,7 @@ function exportReport(report: ScanResult) {
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "traceward-results.json";
+  link.download = "flowrune-results.json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

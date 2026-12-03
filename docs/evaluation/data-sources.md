@@ -1,6 +1,6 @@
 # Real-world Java SQL-injection research corpus
 
-TraceWard acquired a local research subset of **MegaVul**, a published CVE-linked
+FlowRune acquired a local research subset of **MegaVul**, a published CVE-linked
 function dataset by Ni et al. (MSR 2024). Acquisition uses the Java-only public
 mirror at Hugging Face. Dataset labels are inherited from automated vulnerability
 fix mining. Each record is associated with a real project, a CVE and a Git commit.

@@ -4,15 +4,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+import flowrune_api.app as api
 import pytest
-import traceward_api.app as api
 from fastapi import Request, Response
 from fastapi.testclient import TestClient
+from flowrune.models import ScanResult
+from flowrune.sarif import sarif_log
+from flowrune_api.app import MAX_BODY, MAX_SOURCE, app
+from flowrune_api.limits import MAX_RESULT
 from starlette.types import Message
-from traceward.models import ScanResult
-from traceward.sarif import sarif_log
-from traceward_api.app import MAX_BODY, MAX_SOURCE, app
-from traceward_api.limits import MAX_RESULT
 
 client = TestClient(app)
 ENDPOINT = "/api/v1/scans/snippet"
@@ -58,12 +58,13 @@ def test_cli_and_api_agree(tmp_path: Path, name: str, count: int) -> None:
     }[source.suffix]
     path = tmp_path / f"snippet{source.suffix}"
     path.write_text(code)
-    cli = subprocess.run(["traceward", "scan", str(path), "--format", "json"], capture_output=True)
+    cli = subprocess.run(["flowrune", "scan", str(path), "--format", "json"], capture_output=True)
     assert cli.returncode == count
     response = client.post(ENDPOINT, json={"language": language, "code": code})
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     result = ScanResult.model_validate(response.json())
+    assert result.scanner.name == "FlowRune"
     assert result.summary.findings == count
     cli_result = ScanResult.model_validate_json(cli.stdout)
     assert result.findings == cli_result.findings
@@ -90,7 +91,7 @@ def test_file_read_sarif_matches_api_result(tmp_path: Path) -> None:
     assert response.status_code == 200
     result = ScanResult.model_validate(response.json())
     cli = subprocess.run(
-        ["traceward", "scan", str(source), "--format", "sarif"], capture_output=True, text=True
+        ["flowrune", "scan", str(source), "--format", "sarif"], capture_output=True, text=True
     )
     assert cli.returncode == 1
     assert json.loads(cli.stdout) == sarif_log(result, 1)
@@ -163,12 +164,13 @@ def test_body_limit_and_media_type() -> None:
 
 
 def test_capacity_rejection(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("traceward_api.app.slots", asyncio.Semaphore(0))
+    monkeypatch.setattr("flowrune_api.app.slots", asyncio.Semaphore(0))
     response = client.post(ENDPOINT, json={"language": "java", "code": "class X{}"})
     assert response.status_code == 429
 
 
 def test_documented_routes_and_capabilities() -> None:
+    assert client.get("/openapi.json").json()["info"]["title"] == "FlowRune"
     assert client.get("/api/v1/health").json()["status"] == "ok"
     assert client.get("/api/v1/version").json()["schema_version"] == "1.0.0"
     assert client.get("/api/v1/models").json()["models"] == []
@@ -177,7 +179,7 @@ def test_documented_routes_and_capabilities() -> None:
     assert {rule["language"] for rule in rules} == set(languages)
     for language in languages:
         expected = [rule for rule in rules if rule["language"] == language]
-        cli = subprocess.check_output(["traceward", "rules", "list", "--language", language])
+        cli = subprocess.check_output(["flowrune", "rules", "list", "--language", language])
         assert json.loads(cli) == (expected[0] if len(expected) == 1 else expected)
     assert {rule["cwe"] for rule in rules if rule["language"] == "python"} == {
         "CWE-22",

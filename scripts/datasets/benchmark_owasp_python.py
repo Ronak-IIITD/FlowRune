@@ -1,4 +1,4 @@
-"""Score TraceWard's Python SQL rule on the pinned OWASP BenchmarkPython archive."""
+"""Score FlowRune's Python SQL rule on the pinned OWASP BenchmarkPython archive."""
 
 import argparse
 import json
@@ -7,9 +7,9 @@ from collections.abc import Sequence
 from importlib.metadata import version
 from pathlib import Path
 
-from traceward import __version__
-from traceward.registry import PYTHON_SQL
-from traceward.scanner import scan_snippet
+from flowrune import __version__
+from flowrune.registry import PYTHON_SQL
+from flowrune.scanner import scan_snippet
 
 from scripts.datasets.owasp_python_source import (
     ARCHIVE_SHA256,

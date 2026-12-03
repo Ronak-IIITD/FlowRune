@@ -6,8 +6,8 @@
     {
       "root": ".",
       "extraPaths": [
-        "packages/traceward-core/src",
-        "packages/traceward-ml/src",
+        "packages/flowrune-core/src",
+        "packages/flowrune-ml/src",
         "services/api"
       ]
     }

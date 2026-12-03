@@ -37,7 +37,7 @@ The mixed-project regression suite runs on every PR. It exercises the installed
 CLI against one synthetic checkout with paired Java, Python, Flask, JavaScript,
 and TypeScript cases. It checks binding and comment hard negatives, excluded
 paths, malformed inputs, and reproducible JSON/SARIF finding identity and evidence.
-Run it with `uv run --locked --extra api pytest packages/traceward-core/tests/test_project_scan.py`.
+Run it with `uv run --locked --extra api pytest packages/flowrune-core/tests/test_project_scan.py`.
 
 For a repo-level review, scan a local checkout you are authorized to inspect.
 Pick a reviewed parameterized query and a known finding within the documented

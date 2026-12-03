@@ -20,7 +20,7 @@ The output directory must be new so earlier results remain immutable.
 
 ```sh
 uv sync --locked --extra ml
-uv run --extra ml traceward-ml train \
+uv run --extra ml flowrune-ml train \
   --manifest data/research/megavul-java-cwe89/manifest.json \
   --dataset data/research/megavul-java-cwe89/records.jsonl \
   --output models/local/java-cwe89-run-001 \
@@ -90,7 +90,7 @@ Take the expected SHA-256 from a trusted experiment report and score one Java
 file explicitly.
 
 ```sh
-uv run --extra ml traceward-ml predict \
+uv run --extra ml flowrune-ml predict \
   --model models/local/java-cwe89-run-001/svm.json \
   --sha256 <expected-hash-from-report> fixtures/java/Vulnerable.java
 ```
