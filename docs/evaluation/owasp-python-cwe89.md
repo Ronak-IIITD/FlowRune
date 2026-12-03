@@ -1,8 +1,8 @@
 # OWASP BenchmarkPython CWE-89 baseline
 
-This is a case-level evaluation of TraceWard's experimental Python SQLite rule
+This is a case-level evaluation of FlowRune's experimental Python SQLite rule
 against the 16 CWE-89 labels in OWASP BenchmarkPython 0.1. The benchmark is
-synthetic and independent of the TraceWard fixtures. This run measures how much
+synthetic and independent of the FlowRune fixtures. This run measures how much
 of that suite the scanner reaches. A project-disjoint Flask holdout is still
 needed for real-world accuracy. [OWASP Benchmark project](https://owasp.org/projects/benchmark?tab=python-test-cases)
 

@@ -13,15 +13,15 @@ import {
 const cookieOptions = {
   httpOnly: true,
   sameSite: "strict",
-  secure: process.env.TRACEWARD_SECURE_COOKIES === "1",
+  secure: (process.env.FLOWRUNE_SECURE_COOKIES ?? process.env.TRACEWARD_SECURE_COOKIES) === "1",
   path: "/",
 } as const;
 
 export async function signIn(_previous: string, form: FormData) {
-  if (!workspaceConfigured()) return "Set up a workspace key and restart TraceWard.";
+  if (!workspaceConfigured()) return "Set up a workspace key and restart FlowRune.";
   const candidate = form.get("key");
   if (typeof candidate !== "string" || !verifyWorkspaceKey(candidate)) {
-    return "That workspace key didn’t match. Check the terminal where TraceWard is running.";
+    return "That workspace key didn’t match. Check the terminal where FlowRune is running.";
   }
   (await cookies()).set(sessionCookie, createWorkspaceSession(), {
     ...cookieOptions,

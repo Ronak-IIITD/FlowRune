@@ -31,7 +31,7 @@ Run from the repository root. This downloads the pinned Markdown file, verifies 
   sed -n '450,473p' "$tmp/sqlite.md" > "$tmp/sql-tag-store.mjs"
   while read -r digest file; do
     printf '%s  %s\n' "$digest" "$tmp/$file" | sha256sum --check --strict
-    uv run --no-sync traceward scan "$tmp/$file" --format json
+    uv run --no-sync flowrune scan "$tmp/$file" --format json
   done <<'FILES'
 2cbb2c47060e004a9244b9073bc8d2ad8fc585f70a844b93b8b7d1748f9dabc7 basic-usage.mjs
 753446fbbe215a5a77f97a2999f89ca6f625dbbfcb8b7c9e0ac5fa8dc1980e11 sql-tag-store.mjs

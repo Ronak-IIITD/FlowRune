@@ -40,7 +40,8 @@ export async function POST(request: NextRequest) {
       chunks.push(value);
     }
     const payload = Buffer.concat(chunks);
-    const origin = process.env.TRACEWARD_API_URL ?? "http://127.0.0.1:8000";
+    const origin =
+      process.env.FLOWRUNE_API_URL ?? process.env.TRACEWARD_API_URL ?? "http://127.0.0.1:8000";
     const response = await fetch(new URL("/api/v1/scans/snippet", origin), {
       method: "POST",
       headers: { "content-type": "application/json" },

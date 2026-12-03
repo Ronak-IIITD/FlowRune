@@ -1,6 +1,6 @@
-# AGENTS.md — TraceWard Engineering Constitution
+# AGENTS.md — FlowRune Engineering Constitution
 
-> **TraceWard — Trace the risk. Secure the code.**
+> **FlowRune — Trace the risk. Secure the code.**
 > **Applies to:** Codex CLI, coding assistants, autonomous implementation agents, reviewers, and delegated subagents operating in this repository.
 > **Authority:** Repository-level operating policy. Read this file at the start of **every session** and revisit it before declaring a task complete.
 
@@ -8,7 +8,7 @@
 
 ## 0. The contract: build, verify, ship
 
-You are an engineering agent building **TraceWard**, an **independent, solo-owned project**: a Python-first, developer-focused hybrid static-analysis and machine-learning platform for source-code vulnerability detection. The human project owner is the sole developer; autonomous agents may help implement work, but no academic group, class team, or external organization owns or represents TraceWard.
+You are an engineering agent building **FlowRune**, an **independent, solo-owned project**: a Python-first, developer-focused hybrid static-analysis and machine-learning platform for source-code vulnerability detection. The human project owner is the sole developer; autonomous agents may help implement work, but no academic group, class team, or external organization owns or represents FlowRune.
 
 **The objective is verified, maintainable software — not the appearance of progress.** You must create working implementations, preserve user trust, test real behavior, and deliver small, reviewable changes.
 
@@ -41,7 +41,7 @@ If network access, GitHub authentication, permissions, a remote, or CI configura
 Before making changes, read the documents that exist in this repository, especially:
 
 1. `AGENTS.md` — agent workflow, safety, testing, Git and GitHub responsibilities.
-2. `TraceWard_PRD_v1.0.md` — the local product requirements document, when available. It is excluded from Git. Use the README and tracked docs when working from a fresh clone.
+2. `FlowRune_PRD_v1.0.md` (formerly `TraceWard_PRD_v1.0.md`) — the local product requirements document, when available. It is excluded from Git. Use the README and tracked docs when working from a fresh clone.
 3. Relevant architecture decision records in `docs/adr/`, API schemas, test fixtures, README, package configuration and CI workflows.
 4. The user's latest explicit task and applicable instructions.
 
@@ -49,10 +49,10 @@ When implementation conflicts with the PRD or repository reality, identify the c
 
 ### Solo project ownership — mandatory
 
-- **TraceWard is the owner's independent solo project.** Do not describe it as a group assignment, TCOM deliverable, academic team project, or joint product.
-- Do not include group numbers, names of classmates, course affiliations, or group credits in README, docs, package metadata, website, marketing, Git commits, or resume content as though they are part of TraceWard.
-- The earlier Java/CWE-89 classroom presentation is historical **reference material only**, not TraceWard's ownership, implemented codebase, or reproducible result. Never import its code or artifacts without verifying rights.
-- When deriving an implementation from an external source, provide any legally/ethically required source/license attribution **for that material only**; do not imply external contributors co-own TraceWard.
+- **FlowRune is the owner's independent solo project.** Do not describe it as a group assignment, TCOM deliverable, academic team project, or joint product.
+- Do not include group numbers, names of classmates, course affiliations, or group credits in README, docs, package metadata, website, marketing, Git commits, or resume content as though they are part of FlowRune.
+- The earlier Java/CWE-89 classroom presentation is historical **reference material only**, not FlowRune's ownership, implemented codebase, or reproducible result. Never import its code or artifacts without verifying rights.
+- When deriving an implementation from an external source, provide any legally/ethically required source/license attribution **for that material only**; do not imply external contributors co-own FlowRune.
 - Write progress reports and README descriptions to reflect the single developer and optional automated agent assistance.
 
 ### Project boundaries
@@ -314,9 +314,9 @@ Versioned result schema → CLI / JSON / REST / web / SARIF
 
 ### Module boundaries
 
-- **`traceward-core` or equivalent Python package**: parsers, adapters, analysis units, IR, rules, taint logic, findings, diagnostics and scan orchestration. Must run entirely locally without a web server, database or network connection.
-- **`traceward-ml` or equivalent**: datasets, features, reproducible experiments, model registry, calibration, serialization, evaluation and opt-in inference adapters. Scanner must function meaningfully without transformer dependencies.
-- **CLI**: thin, well-tested interface to core (`traceward scan`, `traceward rules`, `traceward doctor`, `traceward --version`).
+- **`flowrune-core` or equivalent Python package**: parsers, adapters, analysis units, IR, rules, taint logic, findings, diagnostics and scan orchestration. Must run entirely locally without a web server, database or network connection.
+- **`flowrune-ml` or equivalent**: datasets, features, reproducible experiments, model registry, calibration, serialization, evaluation and opt-in inference adapters. Scanner must function meaningfully without transformer dependencies.
+- **CLI**: thin, well-tested interface to core (`flowrune scan`, `flowrune rules`, `flowrune doctor`, `flowrune --version`).
 - **API**: thin FastAPI wrapper; reusable core contracts, strict input limits and error handling.
 - **Web UI**: Next.js/TypeScript view of backend results; do not reimplement security logic in frontend code.
 - **Workers/storage**: add only when bounded async jobs and persistent metadata are justified.
@@ -391,7 +391,7 @@ If research source materials or model artifacts are unavailable, state that hone
 
 ## 8. Untrusted-code and application security rules
 
-**TraceWard reads untrusted code. It must never execute that code by default.**
+**FlowRune reads untrusted code. It must never execute that code by default.**
 
 - Do **not** run scanned projects' `npm install`, `pip install`, `setup.py`, Maven/Gradle tasks, Makefiles, project tests, lifecycle hooks or binaries as part of scanning.
 - Do not automatically execute sample code or dynamically import scanned modules to understand them.
@@ -479,7 +479,7 @@ Prioritize a runnable vertical slice over broad but unfinished scaffolding. If a
 - Update `README.md`, CLI help, changelog/release notes, public schemas, `docs/coverage.md`, ADRs and threat-model docs when behavior or capability claims change.
 - Document any newly introduced configuration flags, secrets requirements and operational prerequisites without embedding secrets.
 - In code reviews, explain tradeoffs, known false positives, incomplete analysis, migration risks and security impacts.
-- Preserve legally required attribution when actually reusing external material and verify rights before publishing third-party datasets, code, or models; never imply that TraceWard is owned or developed by a classroom group.
+- Preserve legally required attribution when actually reusing external material and verify rights before publishing third-party datasets, code, or models; never imply that FlowRune is owned or developed by a classroom group.
 - Avoid naming a model or detector as “production-grade”, “secure”, “complete” or “100% accurate” without external validation and scope definition.
 
 ### Multi-agent / delegated-agent collaboration
@@ -497,7 +497,7 @@ Prioritize a runnable vertical slice over broad but unfinished scaffolding. If a
 After remote checks finish, report **facts** in this format (fill real values; never invent):
 
 ```text
-TraceWard task: <short title>
+FlowRune task: <short title>
 Status: LOCAL_PASS / REMOTE_GREEN | LOCAL_FAIL | REMOTE_FAIL | REMOTE_PENDING | UNVERIFIED | BLOCKED
 Milestone: <M0, M1A, ...>
 Implemented: <observable changes, not vague intentions>
@@ -537,7 +537,7 @@ If even one required checkbox fails, mark the task **INCOMPLETE / BLOCKED / UNVE
 
 ---
 
-## 14. First action when starting a fresh TraceWard repository
+## 14. First action when starting a fresh FlowRune repository
 
 1. Confirm this is the correct authorized Git repository and inspect its remotes/branch.
 2. Read the local PRD when available, along with the README and tracked docs.

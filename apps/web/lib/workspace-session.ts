@@ -1,11 +1,12 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
+// Preserve existing signed sessions across the product rename.
 export const sessionCookie = "traceward_workspace";
 export const sessionLifetime = 8 * 60 * 60;
 
 function workspaceKey() {
-  const key = process.env.TRACEWARD_WORKSPACE_KEY;
+  const key = process.env.FLOWRUNE_WORKSPACE_KEY ?? process.env.TRACEWARD_WORKSPACE_KEY;
   return key && Buffer.byteLength(key) >= 32 && Buffer.byteLength(key) <= 256 ? key : undefined;
 }
 
@@ -23,6 +24,7 @@ export function verifyWorkspaceKey(candidate: string) {
 }
 
 function signature(key: string, claims: string) {
+  // Keep the established HMAC context so existing sessions remain valid.
   return createHmac("sha256", key).update("traceward-workspace-v1:").update(claims).digest();
 }
 

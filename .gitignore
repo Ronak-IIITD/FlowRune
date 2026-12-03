@@ -1,5 +1,6 @@
 # Local planning document and workspaces
 /TraceWard_PRD_v1.0.md
+/FlowRune_PRD_v1.0.md
 /.vscode/
 /.idea/
 .DS_Store
@@ -20,6 +21,8 @@ dist/
 *.egg-info/
 traceward-results.json
 /traceward.sarif
+flowrune-results.json
+/flowrune.sarif
 
 .coverage
 .coverage.*

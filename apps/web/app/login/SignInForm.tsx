@@ -28,7 +28,7 @@ export default function SignInForm() {
         </button>
       </div>
       <p className="entry-hint" id="workspace-key-hint">
-        Use your configured key or the key printed when you started TraceWard.
+        Use your configured key or the key printed when you started FlowRune.
       </p>
       {error && (
         <p className="entry-error" id="workspace-key-error" role="alert">

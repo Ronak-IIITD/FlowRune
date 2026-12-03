@@ -3,7 +3,7 @@ requires = ["hatchling==1.27.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "traceward-core"
+name = "flowrune-core"
 version = "0.1.0"
 description = "Experimental evidence-first, multi-language static vulnerability scanner"
 requires-python = ">=3.11,<3.15"
@@ -17,8 +17,10 @@ dependencies = [
 ]
 
 [project.scripts]
-traceward = "traceward.cli:main"
-traceward-ml = "traceward_ml.cli:main"
+flowrune = "flowrune.cli:main"
+flowrune-ml = "flowrune_ml.cli:main"
+traceward = "flowrune.cli:main"
+traceward-ml = "flowrune_ml.cli:main"
 
 [project.optional-dependencies]
 ml = ["scikit-learn>=1.7,<2", "xgboost>=3.1,<4"]
@@ -39,11 +41,11 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["packages/traceward-core/src/traceward", "services/api/traceward_api", "packages/traceward-ml/src/traceward_ml"]
+packages = ["packages/flowrune-core/src/flowrune", "services/api/flowrune_api", "packages/flowrune-ml/src/flowrune_ml"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["packages/traceward-core/tests", "services/api/tests", "scripts/datasets/tests"]
+testpaths = ["packages/flowrune-core/tests", "services/api/tests", "scripts/datasets/tests"]
 
 [tool.ruff]
 line-length = 100
@@ -59,7 +61,7 @@ strict = true
 
 [tool.coverage.run]
 branch = true
-source = ["traceward", "traceward_api"]
+source = ["flowrune", "flowrune_api"]
 relative_files = true
 patch = ["subprocess"]
 

@@ -1,5 +1,5 @@
 ---
-name: TraceWard
+name: FlowRune
 description: Evidence-first code security, expressed through a restrained technical workspace.
 colors:
   primary: "#69e6ba"
@@ -187,7 +187,7 @@ components:
     padding: "{spacing.space-2}"
 ---
 
-# Design System: TraceWard
+# Design System: FlowRune
 
 Full reference for [DESIGN.md](../DESIGN.md). Source links resolve from this archive.
 
@@ -195,7 +195,7 @@ Full reference for [DESIGN.md](../DESIGN.md). Source links resolve from this arc
 
 **Creative North Star: "Evidence notebook"**
 
-TraceWard places source code beside an inspectable record of what the scanner
+FlowRune places source code beside an inspectable record of what the scanner
 observed. The visual language is calm and technical: dark graphite surfaces,
 clear type, compact controls, and distinct source, propagation, and sink marks.
 The workspace gives evidence room without turning each datum into a separate card.

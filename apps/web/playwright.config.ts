@@ -8,15 +8,15 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "uv run --project ../.. --locked --extra api uvicorn traceward_api.app:app --host 127.0.0.1 --port 8100 --no-access-log",
+        "uv run --project ../.. --locked --extra api uvicorn flowrune_api.app:app --host 127.0.0.1 --port 8100 --no-access-log",
       url: "http://127.0.0.1:8100/api/v1/health",
       timeout: 60000,
     },
     {
       command: "bun run start --port 3100",
       env: {
-        TRACEWARD_API_URL: "http://127.0.0.1:8100",
-        TRACEWARD_WORKSPACE_KEY: testWorkspaceKey,
+        FLOWRUNE_API_URL: "http://127.0.0.1:8100",
+        FLOWRUNE_WORKSPACE_KEY: testWorkspaceKey,
         NEXT_TELEMETRY_DISABLED: "1",
       },
       url: "http://127.0.0.1:3100",

@@ -27,7 +27,7 @@ test("real scanner finds input flow, selects sink and exports same JSON", async 
   expect(selected).toBe("statement.executeQuery(query)");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export JSON" }).click();
-  expect((await downloadPromise).suggestedFilename()).toBe("traceward-results.json");
+  expect((await downloadPromise).suggestedFilename()).toBe("flowrune-results.json");
   await page.screenshot({ path: "test-results/workspace.png", fullPage: true });
   await page.getByRole("textbox", { name: "Java source code" }).fill("class Changed {}");
   await expect(page.getByText("Source changed.", { exact: false })).toBeVisible();
@@ -123,7 +123,7 @@ test("leaving the workspace aborts its pending scan", async ({ page }) => {
   });
   await page.getByRole("button", { name: "Scan Java", exact: true }).click();
   await expect(page.getByRole("button", { name: "Scanning", exact: true })).toBeDisabled();
-  await page.getByRole("link", { name: "TraceWard home" }).click();
+  await page.getByRole("link", { name: "FlowRune home" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect
     .poll(() =>

@@ -300,8 +300,11 @@
       "additionalProperties": false,
       "properties": {
         "name": {
-          "const": "TraceWard",
-          "default": "TraceWard",
+          "default": "FlowRune",
+          "enum": [
+            "FlowRune",
+            "TraceWard"
+          ],
           "title": "Name",
           "type": "string"
         },

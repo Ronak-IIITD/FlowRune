@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import Workspace from "@/components/Workspace";
 import { hasWorkspaceSession } from "@/lib/workspace-session";
 
-export const metadata: Metadata = { title: "Scan workspace · TraceWard" };
+export const metadata: Metadata = { title: "Scan workspace · FlowRune" };
 
 export default async function WorkspacePage() {
   if (!(await hasWorkspaceSession())) redirect("/login");

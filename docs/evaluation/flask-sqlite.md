@@ -11,7 +11,7 @@ The quickstart scan completed through the constant return. The blueprint scan st
 
 ## Reproduce
 
-From the repository root, download the pinned files, verify their SHA-256 digests, and assemble the quickstart snippet. TraceWard analyzes the snippets without importing Flask or running a web app.
+From the repository root, download the pinned files, verify their SHA-256 digests, and assemble the quickstart snippet. FlowRune analyzes the snippets without importing Flask or running a web app.
 
 ```sh
 (
@@ -40,8 +40,8 @@ FILES
   } > "$work/quickstart-query.py"
   printf '%s  %s\n' 6056a9b9d5301a76480faf34183c02c9d30a450387f0b6a20b88b2a4d3377742 \
     "$work/quickstart-query.py" | sha256sum --check --strict
-  uv run --no-sync traceward scan "$work/quickstart-query.py" --format json
-  uv run --no-sync traceward scan "$work/blog.py" --format json
+  uv run --no-sync flowrune scan "$work/quickstart-query.py" --format json
+  uv run --no-sync flowrune scan "$work/blog.py" --format json
 )
 ```
 

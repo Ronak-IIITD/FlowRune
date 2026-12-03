@@ -1,5 +1,5 @@
 ---
-name: TraceWard
+name: FlowRune
 description: Evidence-first code security, expressed through a restrained technical workspace.
 colors:
   primary: "#69e6ba"
@@ -187,11 +187,11 @@ components:
     padding: "{spacing.space-2}"
 ---
 
-# Design System: TraceWard
+# Design System: FlowRune
 
 <!-- impeccable:design-map -->
 
-Name: TraceWard
+Name: FlowRune
 Colors: primary: primary #69e6ba; neutral: bg #0d1013; semantic: amber #f4ca80; syntax: syntax-keyword #c9abf6; primary: primary-hover-workspace #99f2d2; primary: primary-hover-entry #a1f4d8 (+28 more in the sidecar)
 Fonts: Geist (display, display-mobile, headline, headline-read, headline-entry, title, title-finding, body, body-detail); Geist Mono (label, label-kicker, code, metric)
 Spacing: space-2 2px, space-4 4px, space-6 6px, space-8 8px, space-12 12px, space-16 16px, space-20 20px, space-24 24px, space-32 32px

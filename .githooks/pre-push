@@ -63,7 +63,7 @@ check_revision() (
       uv run --no-sync ruff format --check --force-exclude -- "${python_paths[@]}"
       uv run --no-sync ruff check --force-exclude -- "${python_paths[@]}"
     fi
-    uv run --no-sync mypy packages/traceward-core/src services/api/traceward_api
+    uv run --no-sync mypy packages/flowrune-core/src services/api/flowrune_api
   fi
 
   if "$web_types" || "$web_all_source" || ((${#web_format[@]})); then

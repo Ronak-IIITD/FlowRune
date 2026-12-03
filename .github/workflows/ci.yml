@@ -1,4 +1,4 @@
-name: TraceWard CI and delivery
+name: FlowRune CI and delivery
 on:
   push:
     branches: ['**']
@@ -31,7 +31,7 @@ jobs:
     steps:
       - name: Start setup clock
         shell: bash
-        run: printf 'TRACEWARD_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
+        run: printf 'FLOWRUNE_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
@@ -51,7 +51,7 @@ jobs:
       - run: uv lock --check
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync ruff check .
-      - run: uv run --no-sync mypy packages/traceward-core/src services/api/traceward_api conftest.py
+      - run: uv run --no-sync mypy packages/flowrune-core/src services/api/flowrune_api conftest.py
       - name: Validate Actions workflows
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9
 
@@ -61,7 +61,7 @@ jobs:
     steps:
       - name: Start setup clock
         shell: bash
-        run: printf 'TRACEWARD_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
+        run: printf 'FLOWRUNE_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
@@ -86,7 +86,7 @@ jobs:
     steps:
       - name: Start setup clock
         shell: bash
-        run: printf 'TRACEWARD_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
+        run: printf 'FLOWRUNE_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
@@ -126,7 +126,7 @@ jobs:
     steps:
       - name: Start setup clock
         shell: bash
-        run: printf 'TRACEWARD_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
+        run: printf 'FLOWRUNE_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
@@ -154,10 +154,10 @@ jobs:
         shell: bash
         run: |
           mkdir -p ci-reports
-          uv run --no-sync traceward scan fixtures/java --format sarif --fail-on none --output ci-reports/java.sarif
-          uv run --no-sync traceward scan fixtures/python/concatenated.py --format sarif --fail-on none --output ci-reports/python.sarif
+          uv run --no-sync flowrune scan fixtures/java --format sarif --fail-on none --output ci-reports/java.sarif
+          uv run --no-sync flowrune scan fixtures/python/concatenated.py --format sarif --fail-on none --output ci-reports/python.sarif
           for fixture in flask-sqlite flask-paths javascript typescript; do
-            uv run --no-sync traceward scan "fixtures/$fixture" \
+            uv run --no-sync flowrune scan "fixtures/$fixture" \
               --format sarif --fail-on none --output "ci-reports/$fixture.sarif"
           done
           schema_path="$RUNNER_TEMP/sarif-schema-2.1.0.json"
@@ -222,7 +222,7 @@ jobs:
       - name: Start setup clock
         shell: bash
         working-directory: ${{ github.workspace }}
-        run: printf 'TRACEWARD_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
+        run: printf 'FLOWRUNE_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
@@ -294,7 +294,7 @@ jobs:
     steps:
       - name: Start setup clock
         shell: bash
-        run: printf 'TRACEWARD_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
+        run: printf 'FLOWRUNE_CI_SETUP_STARTED=%s\n' "$EPOCHSECONDS" >> "$GITHUB_ENV"
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
@@ -312,7 +312,7 @@ jobs:
       - name: Require setup in under 30 seconds
         run: bash "$GITHUB_WORKSPACE/scripts/ci/check_setup_budget.sh"
       - name: Run ML tests within 60 seconds
-        run: timeout 60s uv run --no-sync pytest packages/traceward-ml/tests -q --order-seed "$TEST_ORDER_SEED"
+        run: timeout 60s uv run --no-sync pytest packages/flowrune-ml/tests -q --order-seed "$TEST_ORDER_SEED"
 
   full-ci:
     name: Full CI
@@ -357,5 +357,5 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" dist/* --clobber
           else
             gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
-              --title "TraceWard $GITHUB_REF_NAME" --generate-notes
+              --title "FlowRune $GITHUB_REF_NAME" --generate-notes
           fi

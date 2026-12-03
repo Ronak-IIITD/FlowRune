@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Coverage & methods · TraceWard" };
+export const metadata: Metadata = { title: "Coverage & methods · FlowRune" };
 
 export default function Methodology() {
   return (
