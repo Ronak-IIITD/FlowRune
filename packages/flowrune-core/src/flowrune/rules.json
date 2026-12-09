@@ -12,7 +12,7 @@
   },
   {
     "id": "python.sqlite.concatenated-input",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "type": "taint_rule",
     "language": "python",
     "cwe": "CWE-89",
@@ -23,7 +23,7 @@
   },
   {
     "id": "python.filesystem.untrusted-read-path",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "type": "taint_rule",
     "language": "python",
     "cwe": "CWE-22",

@@ -50,5 +50,10 @@ FILES
 Freeze the detector and grammar revisions. Label independent Flask projects with request arguments, string-built and parameterized queries, and unrelated objects named `request`. Preserve routes that need unsupported features as a separate coverage slice. Match findings to labeled source and sink spans, then report reviewed denominators for precision, recall, and skipped paths.
 
 The [OWASP BenchmarkPython baseline](owasp-python-cwe89.md) tracks gaps on a
-separate synthetic suite. The Flask holdout above remains the real-world
-evaluation gate.
+separate synthetic suite. A future, independently reviewed Flask holdout remains
+the real-world promotion gate; the compatibility examples here are not that holdout.
+
+The [Flask/Python development evaluation](flask-python-realworld.md) adds
+commit-pinned security-fix pairs, license verification, evidence-aware scoring
+and an explicit human label-review gate. It does not replace the untouched
+promotion holdout.

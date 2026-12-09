@@ -161,6 +161,14 @@ on a local SQLite connection or cursor. The adapter models an unaliased
 in the same straight-line scope as the sink. Cursors created with `db.cursor()`
 in that scope also work.
 
+Module-level named, unaliased `from ... import ...` statements may bind opaque
+values without stopping an otherwise supported flow. Imported names invalidate
+tracked values with the same name; they do not establish Flask or SQLite
+provenance. Dotted and relative modules and multiple or parenthesized names are
+accepted. Generic aliases, wildcard imports and function-local imports remain
+unsupported; protected-name shadowing still blocks ambiguous evidence.
+Imports are parsed as source text, never executed.
+
 For Flask, the scanner resolves a module-level `from flask import request` and
 tracks `request.args["key"]` and `request.args.get("key")` inside a top-level
 function, including a positional string default. It recognizes a single `@app.get("/path")` or
@@ -346,3 +354,12 @@ experiments here use their own versioned source and recorded corpus provenance.
 External data attribution and upstream license information are recorded in
 docs/evaluation/data-sources.md. A distribution license for FlowRune remains an
 owner decision before publication.
+
+## Next milestones
+
+Measure real-world Flask/Python detection, fix the largest measured gaps, add
+bounded commit-pinned GitHub scanning, then prepare a beta. See the
+[ordered exit gates](docs/status.md#next-milestones-in-order) and the
+[licensed evaluation candidate set](docs/evaluation/flask-python-realworld.md).
+Its five labels have owner-confirmed human approval; development results are
+not independent validation claims.

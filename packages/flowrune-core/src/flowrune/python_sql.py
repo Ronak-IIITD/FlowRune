@@ -271,6 +271,14 @@ class PythonAnalysis:
                     scope.sqlite_imported = True
                 elif module and (flask_names := flask_import(node)):
                     scope.flask_names |= flask_names
+                elif module and node.type == "import_from_statement":
+                    names = node.children_by_field_name("name")
+                    if not names or any(
+                        name.type != "dotted_name" or name.named_child_count != 1 for name in names
+                    ):
+                        raise Unsupported(node, "Expected unaliased names in a from import.")
+                    for name in names:
+                        scope.values.pop(text(name), None)
                 elif module and node.type == "import_statement":
                     names = children(node)
                     if (

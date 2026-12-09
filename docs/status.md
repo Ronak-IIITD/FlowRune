@@ -8,6 +8,8 @@ Progress is tracked through working features and release gates. The previous
 - Java, Python, JavaScript and TypeScript CLI scans with JSON and SARIF 2.1.0 reports.
 - Experimental Python CWE-22 evidence for selected Flask query parameters that reach built-in file reads.
 - File-read paths may be positional or passed as `file=`, with optional literal text encodings.
+- Both Python rules can cross module-level named, unaliased `from` imports as
+  opaque bindings without manufacturing source/sink provenance.
 - Bounded FastAPI snippet endpoint and CLI/API parity. Disconnected clients
   release scan slots after worker cleanup, and scan responses prohibit caching.
 - Next.js scan workspace with evidence selection, diagnostics and JSON export.
@@ -25,6 +27,36 @@ Progress is tracked through working features and release gates. The previous
   and release acceptance review.
 - Roadmap work includes additional languages, expanded CWE coverage,
   bounded repository fetching and interprocedural analysis.
+
+## Next milestones, in order
+
+1. **Measure real-world Flask/Python detection (M2A evaluation).** Build and
+   manually review licensed SQL-injection, path-traversal, safe and unsupported
+   cases. Freeze source/detector revisions; report precision, end-to-end recall,
+   failures and explicit early stops with denominators. The
+   [reviewed development cohort](evaluation/flask-python-realworld.md) preserves
+   security-fix pairs; the owner confirmed all five labels/spans unchanged on
+   2026-12-10. Its frozen reviewed baseline has 0/2 recall, undefined precision
+   and early stops in 5/5 cases. It is not an untouched promotion holdout.
+2. **Fix the largest measured gaps (M2A).** Rank misses by observed cause before
+   extending rules. `with open(...)` is a candidate, not a predetermined winner.
+   Each extension needs precise source/transform/sink evidence, vulnerable and
+   hard-negative fixtures, unsupported/error cases and a repeatable comparison
+   with the frozen baseline. Keep detector maturity experimental until promotion
+   requirements are independently met. The first import barrier is addressed;
+   corpus recall remains 0/2 and early stops 5/5 at later unsupported setup.
+3. **Bounded GitHub repository scanning (M2B).** Retrieve an exact full commit
+   from an approved public GitHub host with strict byte/file/time limits,
+   redirect/SSRF defenses and safe handling of paths, symlinks and archives.
+   Never execute project code. Reuse the existing scanner and JSON/SARIF reports;
+   verify commit identity, cleanup, refusal cases and a reproducible real-repo
+   demonstration before enabling the delivery surface.
+4. **Prepare a beta.** Resolve the owner's distribution-license decision and
+   upstream obligations; document actual supported behavior and measured
+   limitations. Complete deployment filesystem/network isolation, per-client
+   rate/concurrency controls, cancellation/cleanup and retention verification,
+   private security reporting and abuse tests before public hosting. Review the
+   release artifacts and verify CI for the exact release revision.
 
 ## Delivered scanner
 

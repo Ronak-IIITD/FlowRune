@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "dataset_id": "flask-python-realworld-development-v1",
+  "cohort": "development",
+  "cases": [
+    {
+      "id": "scitokens-sqli-before",
+      "repository": "scitokens/scitokens",
+      "revision": "66b075c35da18f8364276553513a53c596b4b8e3",
+      "path": "src/scitokens/utils/keycache.py",
+      "sha256": "b0297b9840bf2d07eb6a2e305337115f5e455249256aa4e2950eb43cc4e348aa",
+      "license": {
+        "spdx": "Apache-2.0",
+        "path": "LICENSE",
+        "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+      },
+      "cwe": "CWE-89",
+      "label": "vulnerable",
+      "source_lines": [64, 64],
+      "sink_lines": [83, 83],
+      "rationale": "Candidate CVE-2026-32714 issue: addkeyinfo accepts issuer and key_id from its caller and interpolates them with str.format into a SQLite DELETE before execution. The advisory supplies the untrusted-token context; source_lines denotes the method argument boundary, not a locally visible Flask request. Other queries in this file are outside this single annotated issue.",
+      "references": [
+        "https://github.com/advisories/GHSA-rh5m-2482-966c",
+        "https://github.com/scitokens/scitokens/commit/3dba108853f2f4a6c0f2325c03779bf083c41cf2"
+      ],
+      "tags": ["python-library", "non-flask", "sqlite", "caller-input", "class-method", "unsupported-pattern", "security-fix-pair"],
+      "review": {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
+    },
+    {
+      "id": "scitokens-sqli-fixed",
+      "repository": "scitokens/scitokens",
+      "revision": "3dba108853f2f4a6c0f2325c03779bf083c41cf2",
+      "path": "src/scitokens/utils/keycache.py",
+      "sha256": "40d4a893379bb1b7c764457a19591355efc8db25d157f54e9dc321554d9e4145",
+      "license": {
+        "spdx": "Apache-2.0",
+        "path": "LICENSE",
+        "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+      },
+      "cwe": "CWE-89",
+      "label": "safe",
+      "source_lines": [64, 64],
+      "sink_lines": [83, 83],
+      "rationale": "Candidate hard negative paired with scitokens-sqli-before: the selected DELETE has a constant SQL template and supplies issuer and key_id separately as bound parameters. Safe means only this issue at this sink, not the complete file or library.",
+      "references": [
+        "https://github.com/advisories/GHSA-rh5m-2482-966c",
+        "https://github.com/scitokens/scitokens/commit/3dba108853f2f4a6c0f2325c03779bf083c41cf2"
+      ],
+      "tags": ["python-library", "non-flask", "sqlite", "parameter-binding", "hard-negative", "unsupported-pattern", "security-fix-pair"],
+      "review": {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
+    },
+    {
+      "id": "opendiamond-traversal-before",
+      "repository": "cmusatyalab/opendiamond",
+      "revision": "d2f20ffff793f88335f2c0244679d7193295abe2",
+      "path": "opendiamond/dataretriever/diamond_store.py",
+      "sha256": "5afd3c6662e522cd326b4d315d19e6c3526af4031241f6f7c520b2e99f6e9b65",
+      "license": {
+        "spdx": "EPL-1.0",
+        "path": "LICENSE",
+        "sha256": "8367b0edc81df80e6b42eb1b71f783111224e058cb3da37894d065d2deb7ab0a"
+      },
+      "cwe": "CWE-22",
+      "label": "vulnerable",
+      "source_lines": [130, 131],
+      "sink_lines": [137, 141],
+      "rationale": "Candidate CVE-2022-31506 issue: the Flask path converter supplies obj_path to get_object_src_http; _get_obj_absolute_path combines it with DATAROOT using os.path.join without containment validation, and get_object_src_http passes the result to send_file. Cross-function Blueprint routing and send_file are outside the current detector.",
+      "references": [
+        "https://github.com/advisories/GHSA-x2pc-fqrw-hc7f",
+        "https://github.com/cmusatyalab/opendiamond/commit/398049c187ee644beabab44d6fece82251c1ea56"
+      ],
+      "tags": ["flask", "path-converter", "blueprint", "cross-function", "send-file", "unsupported-pattern", "security-fix-pair"],
+      "review": {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
+    },
+    {
+      "id": "opendiamond-traversal-fixed",
+      "repository": "cmusatyalab/opendiamond",
+      "revision": "398049c187ee644beabab44d6fece82251c1ea56",
+      "path": "opendiamond/dataretriever/diamond_store.py",
+      "sha256": "9d32c715b6c135a4a2340451a501e822e37eaf716d6b5395ce7dd85ae96fbcd5",
+      "license": {
+        "spdx": "EPL-1.0",
+        "path": "LICENSE",
+        "sha256": "8367b0edc81df80e6b42eb1b71f783111224e058cb3da37894d065d2deb7ab0a"
+      },
+      "cwe": "CWE-22",
+      "label": "safe",
+      "source_lines": [131, 132],
+      "sink_lines": [138, 142],
+      "rationale": "Candidate hard negative paired with opendiamond-traversal-before: _get_obj_absolute_path now uses Werkzeug safe_join to reject paths outside the configured root before the selected send_file. This label covers lexical traversal addressed by this fix, not symlinks, every platform, every other route, or global application safety.",
+      "references": [
+        "https://github.com/advisories/GHSA-x2pc-fqrw-hc7f",
+        "https://github.com/cmusatyalab/opendiamond/commit/398049c187ee644beabab44d6fece82251c1ea56"
+      ],
+      "tags": ["flask", "path-converter", "blueprint", "cross-function", "send-file", "safe-join", "hard-negative", "unsupported-pattern", "security-fix-pair"],
+      "review": {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
+    },
+    {
+      "id": "flask-tutorial-bound-query",
+      "repository": "pallets/flask",
+      "revision": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+      "path": "examples/tutorial/flaskr/blog.py",
+      "sha256": "c49c5f6e3db32d74bfac13633fd328ec904cb7159d76ca78f6956432076c1fd7",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "path": "LICENSE.txt",
+        "sha256": "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea"
+      },
+      "cwe": "CWE-89",
+      "label": "safe",
+      "source_lines": [65, 66],
+      "sink_lines": [76, 79],
+      "rationale": "Candidate safe SQL operation in the upstream Flask tutorial: request form values title and body are passed separately to a constant INSERT template, with g.user id. This is a tutorial compatibility control, not production vulnerability prevalence evidence. Blueprint imports and form data are unsupported by the current detector; the file is unchanged from upstream.",
+      "references": [
+        "https://github.com/pallets/flask/blob/2c1b30d0503cfb064f1cb252e6614a06915a362a/examples/tutorial/flaskr/blog.py",
+        "https://flask.palletsprojects.com/en/stable/tutorial/blog/"
+      ],
+      "tags": ["flask", "tutorial-control", "sqlite", "parameter-binding", "hard-negative", "blueprint", "unsupported-pattern"],
+      "review": {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
+    }
+  ]
+}

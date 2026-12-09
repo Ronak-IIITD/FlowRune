@@ -31,7 +31,7 @@ def test_fixture_rule_contract_and_real_flow() -> None:
     (finding,) = result.findings
     rule = RULES[RULE_ID]
     assert finding.rule_id == finding.detectors[0].id == RULE_ID
-    assert finding.detectors[0].version == rule.version == "0.2.0"
+    assert finding.detectors[0].version == rule.version == "0.3.0"
     assert finding.cwe == ["CWE-22"]
     assert finding.title == "Potential path traversal in file read"
     assert (finding.severity, finding.confidence) == ("high", "medium")
