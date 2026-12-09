@@ -31,7 +31,7 @@ def test_fixture_rule_contract_and_real_flow() -> None:
     (finding,) = result.findings
     rule = RULES[RULE_ID]
     assert finding.rule_id == finding.detectors[0].id == RULE_ID
-    assert finding.detectors[0].version == rule.version == "0.1.0"
+    assert finding.detectors[0].version == rule.version == "0.2.0"
     assert finding.cwe == ["CWE-22"]
     assert finding.title == "Potential path traversal in file read"
     assert (finding.severity, finding.confidence) == ("high", "medium")
@@ -106,8 +106,6 @@ def test_safe_fixtures(fixture: str) -> None:
         'open(request.args["name"], "\\x72")',
         'open(request.args["name"], """r""")',
         'mode = "r"\nopen(request.args["name"], mode)',
-        'open(request.args["name"], "r", encoding="utf-8")',
-        'open(file=request.args["name"])',
         'open(*request.args["name"])',
         "open()",
         'other.open(request.args["name"])',
@@ -122,6 +120,69 @@ def test_unmodeled_signatures_and_flows_diagnose_without_findings(body: str) -> 
     assert result.findings == []
     assert [item.code for item in result.diagnostics] == ["UNSUPPORTED_FLOW"]
     assert result.diagnostics[0].location is not None
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        "file=path",
+        'file=path, mode="r"',
+        'mode="rt", file=path',
+        'path, encoding="utf-8"',
+        'path, "r", encoding="utf-8"',
+        'path, mode="rt", encoding="ascii"',
+        'encoding="utf-8", file=path, mode="r"',
+    ],
+)
+@pytest.mark.parametrize("path", ['request.args["name"]', '"reports/summary.txt"'])
+def test_keyword_paths_and_text_encodings(arguments: str, path: str) -> None:
+    code = f"from flask import request\ndef example():\n    path = {path}\n    open({arguments})\n"
+    result = scan_snippet(code, language="python")
+    assert not result.diagnostics
+    if path.startswith('"'):
+        assert not result.findings
+    else:
+        (finding,) = result.findings
+        assert finding.rule_id == RULE_ID
+        assert excerpt(code, finding.location) == f"open({arguments})"
+        assert excerpt(code, finding.evidence.source) == path
+        assert finding.evidence.flow[-1].symbol == "builtins.open"
+        assert finding == scan_snippet(code, language="python").findings[0]
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        "file=path, encoding=codec",
+        'file=path, encoding=f"{path}"',
+        "file=path, encoding=get_encoding()",
+        'file=path, encoding=b"utf-8"',
+        'file=path, mode="rb", encoding="utf-8"',
+        'path, "rb", encoding="utf-8"',
+        "path, file=path",
+        'path, "r", mode="r"',
+        'file=path, mode="w"',
+        "file=path, buffering=1",
+        'path, "r", 1',
+        'encoding="utf-8"',
+        "**options",
+        "file=path, **options",
+        '*paths, encoding="utf-8"',
+        "path, mode=read_mode",
+        "path, encoding=None",
+        'path, encoding="utf-8", encoding="ascii"',
+    ],
+)
+def test_unsupported_keyword_signatures_stop_the_path(arguments: str) -> None:
+    result = scan_body(f'path = request.args["name"]\nopen({arguments})\nopen(path)')
+    assert not result.findings
+    assert [item.code for item in result.diagnostics] == ["UNSUPPORTED_FLOW"]
+
+
+def test_keyword_calls_still_require_builtin_open() -> None:
+    result = scan_body('open(file=request.args["name"], encoding="utf-8")', "open")
+    assert not result.findings
+    assert [item.code for item in result.diagnostics] == ["UNSUPPORTED_FLOW"]
 
 
 def test_safe_fixed_selection_is_explicitly_outside_flow_model() -> None:

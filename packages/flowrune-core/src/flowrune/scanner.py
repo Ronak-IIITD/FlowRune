@@ -88,8 +88,9 @@ LIMITATIONS = {
         "Tracks input() and Flask request.args through + and f-strings to sqlite3 execute() calls.",
         "F-string fields must be known strings. "
         "Conversions, format specs and debug fields are unsupported.",
-        "CWE-22 tracks Flask request.args to the positional path of builtins.open() "
-        "in bounded read modes, not general filesystem access or containment validation.",
+        "CWE-22 tracks Flask request.args to the positional or file= path of builtins.open() "
+        "in bounded read modes with optional literal text encoding, "
+        "not general filesystem access or containment validation.",
         "Other web inputs, branches and interprocedural flow are outside these rules.",
     ),
     "javascript": (

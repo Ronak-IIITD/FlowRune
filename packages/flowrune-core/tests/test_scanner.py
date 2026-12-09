@@ -233,7 +233,8 @@ def test_coverage_removes_only_supported_cwes(languages: list[str]) -> None:
     assert not set(supported).intersection(result.coverage.unsupported_checks)
     if "python" in languages:
         assert any(
-            "CWE-22 tracks Flask request.args to the positional path of builtins.open()" in note
+            "CWE-22 tracks Flask request.args to the positional or file= path of builtins.open()"
+            in note
             for note in result.coverage.limitations
         )
 

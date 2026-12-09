@@ -5,5 +5,5 @@ from flask import request
 
 def parser_example():
     selected = request.args.get("report", "")
-    open("reports/summary.txt")
+    open(file="reports/summary.txt", encoding="utf-8")
     return selected
