@@ -1,11 +1,12 @@
 # Flask/Python real-world development evaluation
 
-This is an **exploratory candidate set awaiting human label review**, not a
+This is a **human-reviewed development set**, not a
 validated detector benchmark. It contains two security-fix pairs from real
-projects and one upstream tutorial control. No detector was changed to fit it.
+projects and one upstream tutorial control. The baseline measurements preceded
+detector changes; subsequent import handling was informed by this development set.
 The [manifest](../../scripts/datasets/flask-python-evaluation.json) records exact
 commits, source and historical license hashes, annotated source/sink lines,
-label rationales, references and pending review attestations.
+label rationales, references and review attestations.
 
 ## Cohort and provenance
 
@@ -14,7 +15,7 @@ Source and license bytes were checked on 10 December 2026. Each case scans the
 One source-to-sink issue is annotated per case; other operations in that file
 are not implicitly labeled. Line ranges are one-based and inclusive.
 
-| Case ID | Project / revision | Candidate label | Source → sink lines |
+| Case ID | Project / revision | Reviewed label | Source → sink lines |
 | --- | --- | --- | --- |
 | `scitokens-sqli-before` | SciTokens `66b075c` | CWE-89 vulnerable | 64 → 83 |
 | `scitokens-sqli-fixed` | SciTokens `3dba108` | CWE-89 safe at selected sink | 64 → 83 |
@@ -40,12 +41,12 @@ are not implicitly labeled. Line ranges are one-based and inclusive.
 
 The five cases represent **three repository families**, not five independent
 projects. Before/fix revisions stay in the same development group. The corpus
-has two candidate positives and three candidate negatives; this prevalence is
+has two positives and three negatives; this prevalence is
 selected, not representative. The production SQLi pair is non-Flask Python.
 Blueprints, route path parameters, form input, class methods, helper calls and
 `str.format` preserve realistic unsupported patterns instead of hiding them.
 
-## Exploratory baseline, pending human review
+## Original exploratory baseline (historical)
 
 The [recorded report](flask-python-realworld-report.json) was generated against
 unchanged detector revision `d5c4b5895a7dd2979a6c2424d8096b8abcfb36f2`,
@@ -75,6 +76,51 @@ produced byte-identical reports; the default command refused pending labels
 with exit `2`. After committing the harness, reruns identify the new checkout
 revision in report metadata; the recorded detector baseline remains above.
 
+## Reviewed baseline before import handling
+
+The owner confirmed that all five source/fix contexts and annotated spans were
+reviewed and approved **unchanged**, reviewer **Ronak-IIITD**, date
+**2026-12-10**. This records the owner's attestation; it is not an independent
+external review or detector promotion.
+
+The [reviewed baseline](flask-python-reviewed-baseline.json) uses the unchanged
+core at `5cf8369820d50a712c6e534c6889d4dfb599416b`, SQL rule 0.3.0 and path
+rule 0.2.0. The path rule includes the separately delivered keyword-path and
+encoding support. Before measuring, the working core was verified identical to
+that revision. No unreviewed override was used. The approved manifest SHA-256 is
+`34093f31470ec439b5ab20d1d31154e9172f3dcfc15af37e24cac405092292d4`.
+
+Results remained **0/2 recall, undefined precision, 5/5 early stops and 0/5
+failures**, with the same import diagnostics as the original baseline.
+The original exploratory report above is preserved as historical evidence;
+approval does not rewrite its manifest hash, versions or pending-review status.
+
+## Named-import extension
+
+Python SQL rule 0.4.0 and path rule 0.3.0 continue past module-level named,
+unaliased `from` imports as opaque bindings. They invalidate matching tracked
+values without granting Flask/SQLite provenance. Exact framework import rules,
+lexical shadowing guards and the separate built-in `open` guard remain intact.
+Aliases, wildcards and function-local imports remain unsupported. No imported
+code runs.
+
+The extension removes the first import barrier but **does not improve recall
+on this cohort**: recall remains 0/2, precision undefined, early stops 5/5 and
+failures 0/5. All results remain development-only and partial.
+
+| Cases | Reviewed baseline stop | After named imports |
+| --- | --- | --- |
+| SciTokens before/fix | Import, line 11 | `try` import fallback, line 13 |
+| OpenDiamond before | Import, line 15 | Chained module assignment, line 26 |
+| OpenDiamond fixed | Import, line 15 | Chained module assignment, line 27 |
+| Flask tutorial | Import, line 1 | Unmodeled `Blueprint` initialization, line 13 |
+
+The regression suite proves supported flows can now cross these import shapes
+with precise UTF-8 source/transform/sink spans. Parameter binding, fixed paths,
+shadowing and receiver/value rebinding remain hard negatives. The measured
+shift in stop locations is not evidence that the real vulnerable sinks were
+reached; subsequent unsupported setup and flow need separate extensions.
+
 ## License and distribution boundary
 
 | Project | Historical license | Pinned license |
@@ -101,15 +147,16 @@ Run from the repository root with the locked Python environment:
 uv sync --locked --extra api
 mkdir -p data/evaluation
 uv run --no-sync python -m scripts.datasets.flask_python_eval \
-  --sources data/evaluation/flask-python --fetch --allow-unreviewed \
-  > data/evaluation/flask-python-exploratory.json
+  --sources data/evaluation/flask-python --fetch \
+  > data/evaluation/flask-python-reviewed.json
 ```
 
 `--fetch` is explicit opt-in network acquisition of manifest-selected source
 and license files, **not a general repository scanner**. No archives, project
 dependencies, imports, builds, tests or downloaded programs are executed.
 Without `--fetch`, the same command works entirely offline from verified files.
-Without `--allow-unreviewed`, pending labels prevent scoring.
+The current five labels are approved. Pending labels in future revisions still
+prevent scoring unless explicitly opted into with `--allow-unreviewed`.
 
 Only HTTPS `raw.githubusercontent.com` URLs constructed from validated
 repository, commit and path fields are fetched. Redirects and environment
@@ -153,10 +200,11 @@ its labels are approved.
 
 ## Human review gate
 
-All five labels start as `pending`. Agent inspection and an upstream reviewed
-advisory **do not constitute independent human approval**.
+All five labels were initially `pending`; the owner's explicit confirmation is
+now recorded as approval by Ronak-IIITD on 2026-12-10. Agent inspection and an
+upstream reviewed advisory **do not constitute independent human approval**.
 
-For each case, a human reviewer should:
+For new or revised cases, a human reviewer should:
 
 1. Verify the source and license hashes, exact revision and upstream fix/advisory.
 2. Read the full downloaded file and relevant upstream caller/router context.

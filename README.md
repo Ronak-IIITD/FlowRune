@@ -161,6 +161,14 @@ on a local SQLite connection or cursor. The adapter models an unaliased
 in the same straight-line scope as the sink. Cursors created with `db.cursor()`
 in that scope also work.
 
+Module-level named, unaliased `from ... import ...` statements may bind opaque
+values without stopping an otherwise supported flow. Imported names invalidate
+tracked values with the same name; they do not establish Flask or SQLite
+provenance. Dotted and relative modules and multiple or parenthesized names are
+accepted. Generic aliases, wildcard imports and function-local imports remain
+unsupported; protected-name shadowing still blocks ambiguous evidence.
+Imports are parsed as source text, never executed.
+
 For Flask, the scanner resolves a module-level `from flask import request` and
 tracks `request.args["key"]` and `request.args.get("key")` inside a top-level
 function, including a positional string default. It recognizes a single `@app.get("/path")` or
@@ -202,10 +210,12 @@ three experimental candidates across six files, exit status 1.
 
 The experimental **Python path traversal** rule traces modeled Flask query
 parameters through local assignments and supported string assembly into the
-positional path argument of an unshadowed built-in `open()` with its default read
-mode or an exact, unprefixed `r`, `rt`, or `rb` string literal as the second
-argument or `mode=`. It reports a candidate, not proof that a file can be
-accessed. Map approved IDs to fixed paths owned by the application instead of
+positional or `file=` path argument of an unshadowed built-in `open()` with its
+default read mode or an exact, unprefixed `r`, `rt`, or `rb` string literal as the second
+argument or `mode=`. Text reads also accept a literal string `encoding=` keyword.
+Duplicate arguments, dynamic encodings, binary mode with an encoding, and other
+`open()` options stop analysis with a diagnostic. It reports a candidate, not proof
+that a file can be accessed. Map approved IDs to fixed paths owned by the application instead of
 building paths from request strings. Fixed paths
 do not trigger the rule. Branches, general allowlist inference, `pathlib`,
 context managers, `os.path.join`, and writes are outside this first slice.
@@ -351,4 +361,5 @@ Measure real-world Flask/Python detection, fix the largest measured gaps, add
 bounded commit-pinned GitHub scanning, then prepare a beta. See the
 [ordered exit gates](docs/status.md#next-milestones-in-order) and the
 [licensed evaluation candidate set](docs/evaluation/flask-python-realworld.md).
-Its labels await human approval; development results are not validation claims.
+Its five labels have owner-confirmed human approval; development results are
+not independent validation claims.

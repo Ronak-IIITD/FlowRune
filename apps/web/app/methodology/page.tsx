@@ -120,8 +120,9 @@ export default function Methodology() {
               </dd>
               <dt>Sink</dt>
               <dd>
-                A positional path passed to built-in <code>open()</code>, with the default read mode
-                or a supported literal read mode.
+                A positional or <code>file=</code> path passed to built-in <code>open()</code>, with
+                the default read mode or a supported literal read mode. Text reads accept a literal{" "}
+                <code>encoding=</code> keyword.
               </dd>
               <dt>Review</dt>
               <dd>

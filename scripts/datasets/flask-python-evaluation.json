@@ -24,7 +24,7 @@
         "https://github.com/scitokens/scitokens/commit/3dba108853f2f4a6c0f2325c03779bf083c41cf2"
       ],
       "tags": ["python-library", "non-flask", "sqlite", "caller-input", "class-method", "unsupported-pattern", "security-fix-pair"],
-      "review": {"status": "pending", "reviewer": null, "reviewed_on": null}
+      "review": {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
     },
     {
       "id": "scitokens-sqli-fixed",
@@ -47,7 +47,7 @@
         "https://github.com/scitokens/scitokens/commit/3dba108853f2f4a6c0f2325c03779bf083c41cf2"
       ],
       "tags": ["python-library", "non-flask", "sqlite", "parameter-binding", "hard-negative", "unsupported-pattern", "security-fix-pair"],
-      "review": {"status": "pending", "reviewer": null, "reviewed_on": null}
+      "review": {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
     },
     {
       "id": "opendiamond-traversal-before",
@@ -70,7 +70,7 @@
         "https://github.com/cmusatyalab/opendiamond/commit/398049c187ee644beabab44d6fece82251c1ea56"
       ],
       "tags": ["flask", "path-converter", "blueprint", "cross-function", "send-file", "unsupported-pattern", "security-fix-pair"],
-      "review": {"status": "pending", "reviewer": null, "reviewed_on": null}
+      "review": {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
     },
     {
       "id": "opendiamond-traversal-fixed",
@@ -93,7 +93,7 @@
         "https://github.com/cmusatyalab/opendiamond/commit/398049c187ee644beabab44d6fece82251c1ea56"
       ],
       "tags": ["flask", "path-converter", "blueprint", "cross-function", "send-file", "safe-join", "hard-negative", "unsupported-pattern", "security-fix-pair"],
-      "review": {"status": "pending", "reviewer": null, "reviewed_on": null}
+      "review": {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
     },
     {
       "id": "flask-tutorial-bound-query",
@@ -116,7 +116,7 @@
         "https://flask.palletsprojects.com/en/stable/tutorial/blog/"
       ],
       "tags": ["flask", "tutorial-control", "sqlite", "parameter-binding", "hard-negative", "blueprint", "unsupported-pattern"],
-      "review": {"status": "pending", "reviewer": null, "reviewed_on": null}
+      "review": {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
     }
   ]
 }

@@ -11,10 +11,10 @@
 Other planned CWE categories remain unsupported.
 
 Rules `java.sql.concatenated-untrusted-input` (0.3.0),
-`python.sqlite.concatenated-input` (0.3.0),
+`python.sqlite.concatenated-input` (0.4.0),
 `javascript.sqlite.concatenated-argv` (0.2.0),
 `typescript.sqlite.concatenated-argv` (0.2.0), and
-`python.filesystem.untrusted-read-path` (0.1.0) report
+`python.filesystem.untrusted-read-path` (0.3.0) report
 `heuristic_candidate`, high severity, medium confidence. All scans are partial.
 Production promotion requires independent real-world evaluation. See README
 for the modeled methods and unsupported semantics. Live scans use static rules.
@@ -27,9 +27,20 @@ through string assembly; it does not combine independent source paths. These
 extensions remain experimental pending independent evaluation of interpolation
 cases, including parameter binding and framework-specific template tags.
 
+The Python CWE-22 rule accepts a positional or `file=` path and an optional
+literal `encoding=` for text reads. Duplicate arguments, dynamic encodings,
+binary mode with an encoding and other file options remain unsupported. No
+runtime codec availability or successful filesystem access is established.
+
+Both Python rules can continue past module-level named, unaliased `from`
+imports as opaque bindings. Imported names clear matching tracked values, never
+prove framework provenance, and remain subject to lexical shadowing checks.
+Aliases, wildcards and function-local imports are not supported.
+
 Before promoting the Python CWE-22 rule, review a held-out set of licensed Flask
-examples, including ordinary fixed-path reads, allowlisted file selection, and
-flows through different path APIs. Report precision, recall, and the share of
+examples, including ordinary fixed-path reads, allowlisted file selection,
+keyword paths, text encodings, and flows through different path APIs. Report
+precision, recall, and the share of
 examples that stop at unsupported syntax; separate in-scope from broader results.
 Do not execute the examples or infer accuracy from regression fixtures.
 
@@ -64,6 +75,6 @@ The [OWASP BenchmarkPython baseline](evaluation/owasp-python-cwe89.md) measured
 statement before analysis reached their SQL paths.
 
 The [Flask/Python development evaluation](evaluation/flask-python-realworld.md)
-adds unchanged security-fix pairs and a tutorial control with candidate labels
-awaiting human review. It measures source/sink matches and explicit stopped
+adds unchanged security-fix pairs and a tutorial control with owner-confirmed
+human-reviewed labels. It measures source/sink matches and explicit stopped
 paths separately; it does not promote either Python detector.

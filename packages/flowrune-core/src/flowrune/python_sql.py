@@ -271,6 +271,14 @@ class PythonAnalysis:
                     scope.sqlite_imported = True
                 elif module and (flask_names := flask_import(node)):
                     scope.flask_names |= flask_names
+                elif module and node.type == "import_from_statement":
+                    names = node.children_by_field_name("name")
+                    if not names or any(
+                        name.type != "dotted_name" or name.named_child_count != 1 for name in names
+                    ):
+                        raise Unsupported(node, "Expected unaliased names in a from import.")
+                    for name in names:
+                        scope.values.pop(text(name), None)
                 elif module and node.type == "import_statement":
                     names = children(node)
                     if (
@@ -518,25 +526,43 @@ class PythonAnalysis:
     def open_read(self, node: Node, arguments: list[Node], scope: Scope, depth: int) -> Value:
         if not scope.builtin_open:
             raise Unsupported(node, "Cannot establish an unshadowed builtin open.")
-        if not 1 <= len(arguments) <= 2 or arguments[0].type in {
-            "keyword_argument",
-            "list_splat",
-            "dictionary_splat",
-        }:
-            raise Unsupported(node, "Expected a positional file path and an optional read mode.")
-        if len(arguments) == 2:
-            mode = arguments[1]
-            if (
-                mode.type == "keyword_argument"
-                and text(mode.child_by_field_name("name")) == b"mode"
-            ):
-                value = mode.child_by_field_name("value")
+        bound: dict[bytes, Node] = {}
+        keyword_seen = False
+        for index, argument in enumerate(arguments):
+            if argument.type == "keyword_argument":
+                keyword_seen = True
+                name = text(argument.child_by_field_name("name"))
+                value = argument.child_by_field_name("value")
                 assert value is not None
-                mode = value
-            # shortcut: exact unprefixed literals only, expand if broader modes are required.
+            else:
+                if (
+                    keyword_seen
+                    or index >= 2
+                    or argument.type
+                    in {
+                        "list_splat",
+                        "dictionary_splat",
+                    }
+                ):
+                    raise Unsupported(node, "Unsupported builtin open argument binding.")
+                name, value = (b"file", b"mode")[index], argument
+            if name not in {b"file", b"mode", b"encoding"} or name in bound:
+                raise Unsupported(node, "Unsupported or duplicate builtin open argument.")
+            bound[name] = value
+        if b"file" not in bound:
+            raise Unsupported(node, "Expected a file path for builtin open.")
+        mode = bound.get(b"mode")
+        if mode is not None:
+            # Exact unprefixed literals only; dynamic and write modes remain unsupported.
             if text(mode) not in {b"'r'", b'"r"', b"'rt'", b'"rt"', b"'rb'", b'"rb"'}:
                 raise Unsupported(node, "Only exact literal read modes r, rt and rb are supported.")
-        path = self.evaluate(arguments[0], scope, depth + 1)
+        if (encoding := bound.get(b"encoding")) is not None:
+            if not plain_string(encoding) or (
+                mode is not None and text(mode) in {b"'rb'", b'"rb"'}
+            ):
+                raise Unsupported(node, "Expected a literal encoding for a text-mode file read.")
+        # Validate the entire signature before collecting evidence from the path.
+        path = self.evaluate(bound[b"file"], scope, depth + 1)
         # The shared flow retains one actual source witness, not all mixed sources.
         if path.flow and path.flow[0].symbol.startswith("flask."):
             self.emit(scope, node, path, "builtins.open", PYTHON_PATH)

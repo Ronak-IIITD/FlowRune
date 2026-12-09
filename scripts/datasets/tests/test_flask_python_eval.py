@@ -167,18 +167,20 @@ def test_pending_reviews_require_explicit_exploratory_opt_in() -> None:
     assert report["promotion_eligible"] is False
 
 
-def test_real_manifest_is_pending_development_without_implicit_fetch(
+def test_real_manifest_records_confirmed_review_without_implicit_fetch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     data = evaluation.load_manifest()
     assert len(data.cases) == 5
     assert {case.cwe for case in data.cases} == {"CWE-89", "CWE-22"}
-    assert all(case.review.status == "pending" for case in data.cases)
+    assert all(
+        case.review.model_dump()
+        == {"status": "approved", "reviewer": "Ronak-IIITD", "reviewed_on": "2026-12-10"}
+        for case in data.cases
+    )
     mock_http(monkeypatch, [])
     with pytest.raises(FileNotFoundError):
         evaluation.load_sources(data, tmp_path)
-    with pytest.raises(ValueError, match="pending"):
-        evaluation.evaluate(data, {})
 
 
 def test_supported_flask_flow_is_scanned_in_full() -> None:

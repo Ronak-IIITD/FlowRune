@@ -1,0 +1,282 @@
+{
+  "analysis": {
+    "cases_by_diagnostic_code": {
+      "UNSUPPORTED_FLOW": 5
+    },
+    "failed_scan_rate": 0.0,
+    "failed_scans": 0,
+    "stop_rate": 1.0,
+    "stopped_early": 5
+  },
+  "by_cwe": {
+    "CWE-22": {
+      "confusion_matrix": {
+        "false_negative": 1,
+        "false_positive": 0,
+        "true_negative": 1,
+        "true_positive": 0
+      },
+      "labeled_safe": 1,
+      "labeled_vulnerable": 1,
+      "precision": null,
+      "recall": 0.0,
+      "total": 2
+    },
+    "CWE-89": {
+      "confusion_matrix": {
+        "false_negative": 1,
+        "false_positive": 0,
+        "true_negative": 2,
+        "true_positive": 0
+      },
+      "labeled_safe": 2,
+      "labeled_vulnerable": 1,
+      "precision": null,
+      "recall": 0.0,
+      "total": 3
+    }
+  },
+  "by_repository": {
+    "cmusatyalab/opendiamond": {
+      "confusion_matrix": {
+        "false_negative": 1,
+        "false_positive": 0,
+        "true_negative": 1,
+        "true_positive": 0
+      },
+      "labeled_safe": 1,
+      "labeled_vulnerable": 1,
+      "precision": null,
+      "recall": 0.0,
+      "total": 2
+    },
+    "pallets/flask": {
+      "confusion_matrix": {
+        "false_negative": 0,
+        "false_positive": 0,
+        "true_negative": 1,
+        "true_positive": 0
+      },
+      "labeled_safe": 1,
+      "labeled_vulnerable": 0,
+      "precision": null,
+      "recall": null,
+      "total": 1
+    },
+    "scitokens/scitokens": {
+      "confusion_matrix": {
+        "false_negative": 1,
+        "false_positive": 0,
+        "true_negative": 1,
+        "true_positive": 0
+      },
+      "labeled_safe": 1,
+      "labeled_vulnerable": 1,
+      "precision": null,
+      "recall": 0.0,
+      "total": 2
+    }
+  },
+  "cases": [
+    {
+      "cwe": "CWE-89",
+      "diagnostics": [
+        {
+          "code": "UNSUPPORTED_FLOW",
+          "line": 11
+        }
+      ],
+      "duplicate_matches": 0,
+      "failed": false,
+      "findings": [],
+      "id": "scitokens-sqli-before",
+      "invalid_evidence": 0,
+      "label": "vulnerable",
+      "matched_findings": 0,
+      "raw_finding_count": 0,
+      "repository": "scitokens/scitokens",
+      "sink_hits": 0,
+      "stopped_early": true,
+      "tags": [
+        "python-library",
+        "non-flask",
+        "sqlite",
+        "caller-input",
+        "class-method",
+        "unsupported-pattern",
+        "security-fix-pair"
+      ],
+      "target_cwe_finding_count": 0,
+      "unadjudicated_findings": 0
+    },
+    {
+      "cwe": "CWE-89",
+      "diagnostics": [
+        {
+          "code": "UNSUPPORTED_FLOW",
+          "line": 11
+        }
+      ],
+      "duplicate_matches": 0,
+      "failed": false,
+      "findings": [],
+      "id": "scitokens-sqli-fixed",
+      "invalid_evidence": 0,
+      "label": "safe",
+      "matched_findings": 0,
+      "raw_finding_count": 0,
+      "repository": "scitokens/scitokens",
+      "sink_hits": 0,
+      "stopped_early": true,
+      "tags": [
+        "python-library",
+        "non-flask",
+        "sqlite",
+        "parameter-binding",
+        "hard-negative",
+        "unsupported-pattern",
+        "security-fix-pair"
+      ],
+      "target_cwe_finding_count": 0,
+      "unadjudicated_findings": 0
+    },
+    {
+      "cwe": "CWE-22",
+      "diagnostics": [
+        {
+          "code": "UNSUPPORTED_FLOW",
+          "line": 15
+        }
+      ],
+      "duplicate_matches": 0,
+      "failed": false,
+      "findings": [],
+      "id": "opendiamond-traversal-before",
+      "invalid_evidence": 0,
+      "label": "vulnerable",
+      "matched_findings": 0,
+      "raw_finding_count": 0,
+      "repository": "cmusatyalab/opendiamond",
+      "sink_hits": 0,
+      "stopped_early": true,
+      "tags": [
+        "flask",
+        "path-converter",
+        "blueprint",
+        "cross-function",
+        "send-file",
+        "unsupported-pattern",
+        "security-fix-pair"
+      ],
+      "target_cwe_finding_count": 0,
+      "unadjudicated_findings": 0
+    },
+    {
+      "cwe": "CWE-22",
+      "diagnostics": [
+        {
+          "code": "UNSUPPORTED_FLOW",
+          "line": 15
+        }
+      ],
+      "duplicate_matches": 0,
+      "failed": false,
+      "findings": [],
+      "id": "opendiamond-traversal-fixed",
+      "invalid_evidence": 0,
+      "label": "safe",
+      "matched_findings": 0,
+      "raw_finding_count": 0,
+      "repository": "cmusatyalab/opendiamond",
+      "sink_hits": 0,
+      "stopped_early": true,
+      "tags": [
+        "flask",
+        "path-converter",
+        "blueprint",
+        "cross-function",
+        "send-file",
+        "safe-join",
+        "hard-negative",
+        "unsupported-pattern",
+        "security-fix-pair"
+      ],
+      "target_cwe_finding_count": 0,
+      "unadjudicated_findings": 0
+    },
+    {
+      "cwe": "CWE-89",
+      "diagnostics": [
+        {
+          "code": "UNSUPPORTED_FLOW",
+          "line": 1
+        }
+      ],
+      "duplicate_matches": 0,
+      "failed": false,
+      "findings": [],
+      "id": "flask-tutorial-bound-query",
+      "invalid_evidence": 0,
+      "label": "safe",
+      "matched_findings": 0,
+      "raw_finding_count": 0,
+      "repository": "pallets/flask",
+      "sink_hits": 0,
+      "stopped_early": true,
+      "tags": [
+        "flask",
+        "tutorial-control",
+        "sqlite",
+        "parameter-binding",
+        "hard-negative",
+        "blueprint",
+        "unsupported-pattern"
+      ],
+      "target_cwe_finding_count": 0,
+      "unadjudicated_findings": 0
+    }
+  ],
+  "cohort": "development",
+  "dataset_id": "flask-python-realworld-development-v1",
+  "evaluation_mode": "reviewed_development",
+  "manifest_sha256": "34093f31470ec439b5ab20d1d31154e9172f3dcfc15af37e24cac405092292d4",
+  "notes": [
+    "Development candidates are not an independent holdout, even after label approval.",
+    "Stop diagnostics describe stopped paths, not global analysis completeness.",
+    "Coverage.partial is not an early-stop diagnostic.",
+    "Target-CWE findings outside annotated sinks are unadjudicated, not false positives.",
+    "Invalid evidence at vulnerable sinks contributes an issue-level FP and, without a valid match, an FN. Matching duplicates do not multiply TP."
+  ],
+  "overall": {
+    "confusion_matrix": {
+      "false_negative": 2,
+      "false_positive": 0,
+      "true_negative": 3,
+      "true_positive": 0
+    },
+    "labeled_safe": 3,
+    "labeled_vulnerable": 2,
+    "precision": null,
+    "recall": 0.0,
+    "total": 5
+  },
+  "pending_review_ids": [],
+  "promotion_eligible": false,
+  "scanner": {
+    "revision": "5cf8369820d50a712c6e534c6889d4dfb599416b",
+    "rules": [
+      {
+        "id": "python.sqlite.concatenated-input",
+        "version": "0.3.0"
+      },
+      {
+        "id": "python.filesystem.untrusted-read-path",
+        "version": "0.2.0"
+      }
+    ],
+    "tree_sitter": "0.25.2",
+    "tree_sitter_python": "0.25.0",
+    "version": "0.1.0"
+  },
+  "schema_version": 1
+}
