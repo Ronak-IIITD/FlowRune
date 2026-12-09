@@ -62,3 +62,8 @@ records both outcomes, their source hashes and the evaluation plan.
 The [OWASP BenchmarkPython baseline](evaluation/owasp-python-cwe89.md) measured
 0/5 recall on synthetic CWE-89 cases. All 16 files reported an unsupported
 statement before analysis reached their SQL paths.
+
+The [Flask/Python development evaluation](evaluation/flask-python-realworld.md)
+adds unchanged security-fix pairs and a tutorial control with candidate labels
+awaiting human review. It measures source/sink matches and explicit stopped
+paths separately; it does not promote either Python detector.

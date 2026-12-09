@@ -344,3 +344,11 @@ experiments here use their own versioned source and recorded corpus provenance.
 External data attribution and upstream license information are recorded in
 docs/evaluation/data-sources.md. A distribution license for FlowRune remains an
 owner decision before publication.
+
+## Next milestones
+
+Measure real-world Flask/Python detection, fix the largest measured gaps, add
+bounded commit-pinned GitHub scanning, then prepare a beta. See the
+[ordered exit gates](docs/status.md#next-milestones-in-order) and the
+[licensed evaluation candidate set](docs/evaluation/flask-python-realworld.md).
+Its labels await human approval; development results are not validation claims.

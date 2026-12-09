@@ -25,6 +25,35 @@ Progress is tracked through working features and release gates. The previous
 - Roadmap work includes additional languages, expanded CWE coverage,
   bounded repository fetching and interprocedural analysis.
 
+## Next milestones, in order
+
+1. **Measure real-world Flask/Python detection (M2A evaluation).** Build and
+   manually review licensed SQL-injection, path-traversal, safe and unsupported
+   cases. Freeze source/detector revisions; report precision, end-to-end recall,
+   failures and explicit early stops with denominators. The
+   [candidate development cohort](evaluation/flask-python-realworld.md) preserves
+   security-fix pairs and human approval as a separate gate; it is not an
+   untouched promotion holdout. Its exploratory baseline has 0/2 recall,
+   undefined precision and early stops in 5/5 cases; all labels await human review.
+2. **Fix the largest measured gaps (M2A).** Rank misses by observed cause before
+   extending rules. `with open(...)` is a candidate, not a predetermined winner.
+   Each extension needs precise source/transform/sink evidence, vulnerable and
+   hard-negative fixtures, unsupported/error cases and a repeatable comparison
+   with the frozen baseline. Keep detector maturity experimental until promotion
+   requirements are independently met.
+3. **Bounded GitHub repository scanning (M2B).** Retrieve an exact full commit
+   from an approved public GitHub host with strict byte/file/time limits,
+   redirect/SSRF defenses and safe handling of paths, symlinks and archives.
+   Never execute project code. Reuse the existing scanner and JSON/SARIF reports;
+   verify commit identity, cleanup, refusal cases and a reproducible real-repo
+   demonstration before enabling the delivery surface.
+4. **Prepare a beta.** Resolve the owner's distribution-license decision and
+   upstream obligations; document actual supported behavior and measured
+   limitations. Complete deployment filesystem/network isolation, per-client
+   rate/concurrency controls, cancellation/cleanup and retention verification,
+   private security reporting and abuse tests before public hosting. Review the
+   release artifacts and verify CI for the exact release revision.
+
 ## Delivered scanner
 
 - Installable `flowrune-core`, pinned uv environment, CLI and typed result model.
