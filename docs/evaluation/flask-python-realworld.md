@@ -97,6 +97,11 @@ approval does not rewrite its manifest hash, versions or pending-review status.
 
 ## Named-import extension
 
+The [post-extension report](flask-python-named-imports-report.json) was generated
+without `--allow-unreviewed` at implementation commit
+`1b4139a88df71cc3c6d6e7af27359f5eeb97f30b`, before the report-only commit.
+Its approved manifest is identical to the reviewed baseline's.
+
 Python SQL rule 0.4.0 and path rule 0.3.0 continue past module-level named,
 unaliased `from` imports as opaque bindings. They invalidate matching tracked
 values without granting Flask/SQLite provenance. Exact framework import rules,
