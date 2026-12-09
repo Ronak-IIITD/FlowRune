@@ -202,10 +202,12 @@ three experimental candidates across six files, exit status 1.
 
 The experimental **Python path traversal** rule traces modeled Flask query
 parameters through local assignments and supported string assembly into the
-positional path argument of an unshadowed built-in `open()` with its default read
-mode or an exact, unprefixed `r`, `rt`, or `rb` string literal as the second
-argument or `mode=`. It reports a candidate, not proof that a file can be
-accessed. Map approved IDs to fixed paths owned by the application instead of
+positional or `file=` path argument of an unshadowed built-in `open()` with its
+default read mode or an exact, unprefixed `r`, `rt`, or `rb` string literal as the second
+argument or `mode=`. Text reads also accept a literal string `encoding=` keyword.
+Duplicate arguments, dynamic encodings, binary mode with an encoding, and other
+`open()` options stop analysis with a diagnostic. It reports a candidate, not proof
+that a file can be accessed. Map approved IDs to fixed paths owned by the application instead of
 building paths from request strings. Fixed paths
 do not trigger the rule. Branches, general allowlist inference, `pathlib`,
 context managers, `os.path.join`, and writes are outside this first slice.

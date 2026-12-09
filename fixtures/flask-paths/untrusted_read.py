@@ -6,4 +6,4 @@ from flask import request
 def parser_example():
     name = request.args.get("name", "")
     path = "reports/" + name
-    open(path)
+    open(file=path, encoding="utf-8")

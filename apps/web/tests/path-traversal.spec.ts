@@ -4,7 +4,7 @@ import { resolve as resolvePath } from "node:path";
 import type { ScanResult } from "../lib/contracts";
 import { signInToWorkspace } from "./auth-fixture";
 
-test("real Python CWE-22 shows file-read evidence and guidance, never SQL remediation", async ({
+test("real Python CWE-22 shows keyword file-read evidence and guidance, never SQL remediation", async ({
   page,
 }) => {
   const source = readFileSync(
@@ -54,7 +54,9 @@ test("real Python CWE-22 shows file-read evidence and guidance, never SQL remedi
   await page
     .getByRole("button", { name: `sink builtins.open Line ${sink.location.start_line}` })
     .click();
-  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("open(path)");
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(
+    'open(file=path, encoding="utf-8")',
+  );
   await evidence.getByText("Suggested fix", { exact: true }).click();
   await expect(evidence.getByText(finding.guidance)).toBeVisible();
   await expect(evidence.getByLabel(/parameterization diff/)).toHaveCount(0);

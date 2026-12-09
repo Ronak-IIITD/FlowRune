@@ -14,7 +14,7 @@ Rules `java.sql.concatenated-untrusted-input` (0.3.0),
 `python.sqlite.concatenated-input` (0.3.0),
 `javascript.sqlite.concatenated-argv` (0.2.0),
 `typescript.sqlite.concatenated-argv` (0.2.0), and
-`python.filesystem.untrusted-read-path` (0.1.0) report
+`python.filesystem.untrusted-read-path` (0.2.0) report
 `heuristic_candidate`, high severity, medium confidence. All scans are partial.
 Production promotion requires independent real-world evaluation. See README
 for the modeled methods and unsupported semantics. Live scans use static rules.
@@ -27,9 +27,15 @@ through string assembly; it does not combine independent source paths. These
 extensions remain experimental pending independent evaluation of interpolation
 cases, including parameter binding and framework-specific template tags.
 
+The Python CWE-22 rule accepts a positional or `file=` path and an optional
+literal `encoding=` for text reads. Duplicate arguments, dynamic encodings,
+binary mode with an encoding and other file options remain unsupported. No
+runtime codec availability or successful filesystem access is established.
+
 Before promoting the Python CWE-22 rule, review a held-out set of licensed Flask
-examples, including ordinary fixed-path reads, allowlisted file selection, and
-flows through different path APIs. Report precision, recall, and the share of
+examples, including ordinary fixed-path reads, allowlisted file selection,
+keyword paths, text encodings, and flows through different path APIs. Report
+precision, recall, and the share of
 examples that stop at unsupported syntax; separate in-scope from broader results.
 Do not execute the examples or infer accuracy from regression fixtures.
 
