@@ -290,9 +290,10 @@ export default function ScanResults({
     language === "python" ? "SQL injection and file-read path traversal" : "SQL injection";
   const errors = result?.summary.errors ?? 0;
   const count = result?.summary.findings ?? 0;
+  const warnings = result?.diagnostics.some((item) => item.level === "warning");
   const status = busy
     ? "Scanning"
-    : error || errors
+    : error || errors || warnings
       ? "Needs attention"
       : result
         ? "Scan complete"
@@ -308,7 +309,9 @@ export default function ScanResults({
         </h2>
         <span
           className="rs-status"
-          data-state={busy ? "busy" : error || errors ? "error" : result ? "done" : "idle"}
+          data-state={
+            busy ? "busy" : error || errors || warnings ? "error" : result ? "done" : "idle"
+          }
           aria-live="polite"
         >
           <i aria-hidden="true" />
@@ -406,7 +409,14 @@ export default function ScanResults({
                 </button>
               </div>
             )}
-            {!errors && !count && (
+            {!errors && warnings && (
+              <div className="rs-state rs-error">
+                <Glyph type="alert" />
+                <h3>Some paths need review</h3>
+                <p>Analysis was limited. Review the diagnostics below for details.</p>
+              </div>
+            )}
+            {!errors && !warnings && !count && (
               <div className="rs-state rs-clean">
                 <Glyph type="check" />
                 <h3>

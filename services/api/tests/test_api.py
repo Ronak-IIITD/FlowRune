@@ -14,48 +14,19 @@ from flowrune_api.app import MAX_BODY, MAX_SOURCE, app
 from flowrune_api.limits import MAX_RESULT
 from starlette.types import Message
 
+from scripts.datasets.detection_reliability import BROKEN, CASES, Case, differences
+
 client = TestClient(app)
 ENDPOINT = "/api/v1/scans/snippet"
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures"
 
 
-@pytest.mark.parametrize(
-    ("name", "count"),
-    [
-        ("java/Safe.java", 0),
-        ("java/Vulnerable.java", 1),
-        ("jdbc-resources/ResourceQuery.java", 1),
-        ("jdbc-resources/BoundResourceQuery.java", 0),
-        ("java-conditionals/ConditionalQuery.java", 1),
-        ("java-conditionals/SeparateBranches.java", 0),
-        ("python/concatenated.py", 1),
-        ("python/cursor_concatenated.py", 1),
-        ("python/parameterized.py", 0),
-        ("flask-sqlite/concatenated.py", 1),
-        ("flask-sqlite/parameterized.py", 0),
-        ("flask-paths/untrusted_read.py", 1),
-        ("flask-paths/fixed_read.py", 0),
-        ("javascript/concatenated.js", 1),
-        ("javascript/parameterized.js", 0),
-        ("typescript/concatenated.ts", 1),
-        ("typescript/parameterized.ts", 0),
-        ("sql-interpolation/python/interpolated.py", 1),
-        ("sql-interpolation/python/parameterized.py", 0),
-        ("sql-interpolation/javascript/interpolated.js", 1),
-        ("sql-interpolation/javascript/parameterized.js", 0),
-        ("sql-interpolation/typescript/interpolated.ts", 1),
-        ("sql-interpolation/typescript/parameterized.ts", 0),
-    ],
-)
-def test_cli_and_api_agree(tmp_path: Path, name: str, count: int) -> None:
-    source = FIXTURES / name
+@pytest.mark.parametrize("case", CASES, ids=lambda case: case.name)
+def test_cli_and_api_agree(tmp_path: Path, case: Case) -> None:
+    source = FIXTURES / case.name
     code = source.read_text()
-    language = {
-        ".java": "java",
-        ".js": "javascript",
-        ".py": "python",
-        ".ts": "typescript",
-    }[source.suffix]
+    count = int(case.lines is not None)
+    language = case.language
     path = tmp_path / f"snippet{source.suffix}"
     path.write_text(code)
     cli = subprocess.run(["flowrune", "scan", str(path), "--format", "json"], capture_output=True)
@@ -72,8 +43,20 @@ def test_cli_and_api_agree(tmp_path: Path, name: str, count: int) -> None:
     assert result.diagnostics == cli_result.diagnostics
     assert result.summary == cli_result.summary
     assert result.summary.files_analyzed == 1 and result.summary.errors == 0
-    if source.parent.name in {"flask-sqlite", "flask-paths"}:
-        assert not result.diagnostics
+    assert differences(case, result) == []
+    if case.warning:
+        export = subprocess.run(
+            ["flowrune", "scan", str(path), "--format", "sarif"], capture_output=True, check=True
+        )
+        run = json.loads(export.stdout)["runs"][0]
+        assert run["results"] == []
+        (notification,) = run["invocations"][0]["toolExecutionNotifications"]
+        assert notification["level"] == "warning"
+        assert notification["message"]["text"].startswith(case.warning[0] + ":")
+        assert (
+            notification["locations"][0]["physicalLocation"]["region"]["startLine"]
+            == case.warning[1]
+        )
     if source.parent.name == "flask-paths":
         assert result.coverage.supported_checks == ["CWE-22", "CWE-89"]
         assert "CWE-22" not in result.coverage.unsupported_checks
@@ -98,15 +81,7 @@ def test_file_read_sarif_matches_api_result(tmp_path: Path) -> None:
     assert result.summary.findings == 1 and not result.diagnostics
 
 
-@pytest.mark.parametrize(
-    ("language", "code"),
-    [
-        ("java", "class A { int a }"),
-        ("javascript", "const value ="),
-        ("python", "def broken(:\n"),
-        ("typescript", "const value: string ="),
-    ],
-)
+@pytest.mark.parametrize(("language", "code"), BROKEN.items())
 def test_parse_failure_with_location(language: str, code: str) -> None:
     response = client.post(ENDPOINT, json={"language": language, "code": code})
     assert response.status_code == 200
