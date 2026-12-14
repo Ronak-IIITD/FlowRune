@@ -1,6 +1,7 @@
 """Exercise each built distribution in a fresh environment outside the checkout."""
 
 import argparse
+import hashlib
 import json
 import socket
 import subprocess
@@ -111,7 +112,12 @@ def check_license(package: Path, version: str) -> None:
 
             metadata = read_member("PKG-INFO")
             notice = read_member("LICENSE")
-            for name in ("codemirror-javascript.txt", "geist-font.txt"):
+            # Redistribution permission covers this specific artwork.
+            image = read_member("apps/web/public/images/lighthouse.webp")
+            assert hashlib.sha256(image).hexdigest() == (
+                "13981b191167221ada6b5cc1967575f355bab74df9710b02372352c7d2f64134"
+            ), "Review redistribution permission for the replacement lighthouse image"
+            for name in ("codemirror-javascript.txt", "geist-font.txt", "dashboard.txt"):
                 path = f"apps/web/public/licenses/{name}"
                 assert read_member(path) == (ROOT / path).read_bytes(), name
     headers = BytesHeaderParser().parsebytes(metadata)

@@ -408,10 +408,27 @@ experiments here use their own versioned source and recorded corpus provenance.
 
 FlowRune’s original code and documentation are available under the
 [MIT License](LICENSE). Keep the copyright and permission notice with copies.
-Third-party materials retain their own terms. See the bundled notices for
-[CodeMirror](apps/web/public/licenses/codemirror-javascript.txt) and
-[Geist](apps/web/public/licenses/geist-font.txt), and the
+The project owner owns the [lighthouse artwork](apps/web/public/images/lighthouse.webp)
+and permits its redistribution with FlowRune.
+
+Third-party materials retain their own terms. See the
+[dashboard notices](apps/web/public/licenses/dashboard.txt) and
 [evaluation data sources](docs/evaluation/data-sources.md).
+
+To refresh the dashboard notices after a dependency update, run the following
+from `apps/web` and review the resulting license and copyright changes.
+
+```sh
+bun install --frozen-lockfile --ignore-scripts
+node notices.mjs --write
+node notices.mjs
+```
+
+The check reads required npm dependencies recursively and includes the Geist
+font notice. It excludes optional platform binaries, development tools and
+code vendored inside packages. The local build installs dependencies separately.
+Review additional obligations before redistributing a prebuilt dashboard,
+container or dependency cache.
 
 ## Next milestones
 

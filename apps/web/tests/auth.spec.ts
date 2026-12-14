@@ -13,6 +13,14 @@ test("landing, signed workspace session and sign-out work end to end", async ({
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "FlowRune", exact: true })).toBeVisible();
   await expect(page).toHaveTitle("FlowRune · Code security workspace");
+  const notices = page.getByRole("link", { name: "Third-party notices" });
+  await expect(notices).toHaveAttribute("href", "/licenses/dashboard.txt");
+  const response = await page.request.get("/licenses/dashboard.txt");
+  expect(response.ok()).toBe(true);
+  const text = await response.text();
+  expect(text).toContain("@codemirror/lang-java@");
+  expect(text).toContain("react-dom@");
+  expect(text).toContain("SIL OPEN FONT LICENSE");
   await expect(page.getByRole("link", { name: "FlowRune home" })).toBeVisible();
   await expect(page.getByText("Source is processed in memory and never executed.")).toBeVisible();
   const artwork = page.locator('img[src="/images/lighthouse.webp"]');
