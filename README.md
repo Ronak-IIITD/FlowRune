@@ -9,6 +9,9 @@ source locations from input to the operation. The CLI and snippet API share a
 versioned JSON contract.
 Scans run offline and submitted code is never executed.
 
+[Download v0.1.0](https://github.com/Ronak-IIITD/FlowRune/releases/tag/v0.1.0)
+· [Release notes](CHANGELOG.md) · [Local installation](#try-a-local-build)
+
 ## Open the dashboard
 
 From the repository root, run:
@@ -27,6 +30,9 @@ clean result for the selected rule. The dashboard includes diagnostics, coverage
 details, and JSON copy and export. **Coverage & methods** opens in a separate tab
 from the workspace, leaving your draft in its original tab. Drafts are kept only
 in memory. Stop both local servers with Ctrl+C.
+The homepage model lab compares recorded results from the Juliet and MegaVul
+Java research reports. The dashboard does not run ML on submitted snippets.
+
 The launch script installs the locked API and web dependencies as needed.
 It requires uv, Node.js 22 or later, and [Bun](https://bun.com/) 1.4.4 or later.
 The dashboard toolchain is verified on Linux x64.
@@ -37,6 +43,13 @@ private, random 32–256 byte value. The session expires after eight hours. A ne
 key invalidates previous sessions. Run the web app and scanner on loopback for
 local use. For an HTTPS environment, set `FLOWRUNE_SECURE_COOKIES=1` to require
 HTTPS for the session cookie.
+
+The web scan proxy accepts one active request per signed session and two per
+web process. Over a rolling minute it admits up to 30 requests per session and
+120 per process. Authenticated JSON submissions count even if validation fails.
+On a proxy limit, wait for the number of seconds in the HTTP 429
+`Retry-After` header before retrying. These local limits reset on restart.
+Direct calls to the private Python API bypass the proxy.
 
 ### Local pre-push checks
 
@@ -319,6 +332,28 @@ and SHA-256 checksums. A maintainer reviews the draft and the project's distribu
 permissions before publication. Re-running a tag workflow can refresh a draft's assets.
 The release job rejects changes to an already published release.
 
+### Try a local build
+
+Download the distributions artifact from the selected successful CI run.
+Extract it into a new directory. With the wheel, source archive and
+`SHA256SUMS` together, run the following on Linux.
+
+```sh
+sha256sum --check --strict SHA256SUMS
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python ./*.whl
+.venv/bin/flowrune --version
+tar -xzf flowrune_core-0.1.0.tar.gz
+cd flowrune_core-0.1.0
+./start.sh
+```
+
+Stop if a checksum fails. The wheel provides the CLI. The source archive
+includes the private dashboard and needs the tools listed above. Keep the
+previous build in a separate directory. To roll back, stop the dashboard
+with Ctrl+C and launch the previous build from its own directory. Save any
+drafts and reports you need before restarting.
+
 ## Verify
 
 ```sh
@@ -374,9 +409,32 @@ four offline baselines with reproducible JSON artifacts.
 FlowRune is an independent solo-developed project. The earlier benchmark
 description is unverified historical reference material. The implementation and
 experiments here use their own versioned source and recorded corpus provenance.
-External data attribution and upstream license information are recorded in
-docs/evaluation/data-sources.md. A distribution license for FlowRune remains an
-owner decision before publication.
+
+## License
+
+FlowRune’s original code and documentation are available under the
+[MIT License](LICENSE). Keep the copyright and permission notice with copies.
+The project owner owns the [lighthouse artwork](apps/web/public/images/lighthouse.webp)
+and permits its redistribution with FlowRune.
+
+Third-party materials retain their own terms. See the
+[dashboard notices](apps/web/public/licenses/dashboard.txt) and
+[evaluation data sources](docs/evaluation/data-sources.md).
+
+To refresh the dashboard notices after a dependency update, run the following
+from `apps/web` and review the resulting license and copyright changes.
+
+```sh
+bun install --frozen-lockfile --ignore-scripts
+node notices.mjs --write
+node notices.mjs
+```
+
+The check reads required npm dependencies recursively and includes the Geist
+font notice. It excludes optional platform binaries, development tools and
+code vendored inside packages. The local build installs dependencies separately.
+Review additional obligations before redistributing a prebuilt dashboard,
+container or dependency cache.
 
 ## Next milestones
 

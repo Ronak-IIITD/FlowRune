@@ -71,9 +71,13 @@ async def run_worker(source: bytes, language: str) -> ScanResult | JSONResponse:
     process = await asyncio.create_subprocess_exec(
         sys.executable,
         "-I",
+        "-B",
         "-m",
         "flowrune_api.worker",
         language,
+        # Keep server configuration and the launch directory out of scan workers.
+        env={},
+        cwd="/",
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL,

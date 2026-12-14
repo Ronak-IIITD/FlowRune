@@ -1,16 +1,20 @@
 """Exercise each built distribution in a fresh environment outside the checkout."""
 
 import argparse
+import hashlib
 import json
 import socket
 import subprocess
 import sys
+import tarfile
 import time
 import tomllib
+from email.parser import BytesHeaderParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -92,7 +96,38 @@ def check_http(bin_dir: Path, work: Path, cases: list[tuple[str, str, dict[str, 
             server.wait(timeout=10)
 
 
+def check_license(package: Path, version: str) -> None:
+    if package.suffix == ".whl":
+        prefix = f"flowrune_core-{version}.dist-info"
+        with ZipFile(package) as wheel:
+            metadata = wheel.read(f"{prefix}/METADATA")
+            notice = wheel.read(f"{prefix}/licenses/LICENSE")
+    else:
+        with tarfile.open(package) as archive:
+
+            def read_member(name: str) -> bytes:
+                stream = archive.extractfile(f"flowrune_core-{version}/{name}")
+                assert stream is not None, name
+                return stream.read()
+
+            metadata = read_member("PKG-INFO")
+            notice = read_member("LICENSE")
+            # Redistribution permission covers this specific artwork.
+            image = read_member("apps/web/public/images/lighthouse.webp")
+            assert hashlib.sha256(image).hexdigest() == (
+                "13981b191167221ada6b5cc1967575f355bab74df9710b02372352c7d2f64134"
+            ), "Review redistribution permission for the replacement lighthouse image"
+            for name in ("codemirror-javascript.txt", "geist-font.txt", "dashboard.txt"):
+                path = f"apps/web/public/licenses/{name}"
+                assert read_member(path) == (ROOT / path).read_bytes(), name
+    headers = BytesHeaderParser().parsebytes(metadata)
+    assert headers.get_all("License-Expression") == ["MIT"], package
+    assert headers.get_all("License-File") == ["LICENSE"], package
+    assert notice == (ROOT / "LICENSE").read_bytes(), package
+
+
 def check(package: Path, version: str) -> None:
+    check_license(package, version)
     with TemporaryDirectory() as directory:
         work = Path(directory)
         bin_dir = work / "env/bin"

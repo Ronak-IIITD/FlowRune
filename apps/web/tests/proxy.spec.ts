@@ -30,12 +30,12 @@ test.afterEach(() => {
   }
 });
 
-function request(signal?: AbortSignal) {
+function request(signal?: AbortSignal, session = createWorkspaceSession()) {
   return new NextRequest("http://127.0.0.1/api/v1/scans/snippet", {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      cookie: `${sessionCookie}=${createWorkspaceSession()}`,
+      cookie: `${sessionCookie}=${session}`,
     },
     body: JSON.stringify(payload),
     signal,
@@ -124,4 +124,72 @@ test("scan proxy retains its upstream timeout for connected clients", async () =
   const response = await POST(request());
   expect(response.status).toBe(503);
   expect((await response.json()).error.code).toBe("API_UNAVAILABLE");
+});
+
+test("a pending upload holds one session slot and disconnect releases it", async () => {
+  const session = createWorkspaceSession();
+  const client = new AbortController();
+  let cancelled = false;
+  let calls = 0;
+  globalThis.fetch = (async () => {
+    calls++;
+    return Response.json({});
+  }) as typeof fetch;
+  const pending = new NextRequest("http://localhost/api/v1/scans/snippet", {
+    method: "POST",
+    headers: { cookie: `${sessionCookie}=${session}`, "content-type": "application/json" },
+    signal: client.signal,
+    body: new ReadableStream({
+      cancel() {
+        cancelled = true;
+      },
+    }),
+    ...{ duplex: "half" },
+  });
+  const first = POST(pending);
+  const blocked = await POST(request(undefined, session));
+  expect(blocked.status).toBe(429);
+  expect(blocked.headers.get("retry-after")).toBe("1");
+  expect(blocked.headers.get("cache-control")).toBe("no-store");
+  expect((await blocked.json()).error.code).toBe("RATE_LIMITED");
+  expect(calls).toBe(0);
+  expect((await POST(request())).status).toBe(200);
+  client.abort();
+  expect((await first).status).toBe(400);
+  expect(cancelled).toBe(true);
+  expect((await POST(request(undefined, session))).status).toBe(200);
+  expect(calls).toBe(2);
+});
+
+test("upstream failures release the same session", async () => {
+  const session = createWorkspaceSession();
+  globalThis.fetch = async () => {
+    throw new Error("offline");
+  };
+  expect((await POST(request(undefined, session))).status).toBe(503);
+  globalThis.fetch = async () => Response.json({});
+  expect((await POST(request(undefined, session))).status).toBe(200);
+});
+
+test("repeated invalid submissions consume the session budget without reaching the API", async () => {
+  const session = createWorkspaceSession();
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    return Response.json({});
+  };
+  for (let i = 0; i < 30; i++) {
+    const empty = new NextRequest("http://localhost/api/v1/scans/snippet", {
+      method: "POST",
+      headers: { cookie: `${sessionCookie}=${session}`, "content-type": "application/json" },
+    });
+    // Concurrent submissions would exercise the in-flight limit instead.
+    // oxlint-disable-next-line no-await-in-loop
+    expect((await POST(empty)).status).toBe(422);
+  }
+  const blocked = await POST(request(undefined, session));
+  expect(blocked.status).toBe(429);
+  expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
+  expect(await blocked.text()).not.toContain(session);
+  expect(calls).toBe(0);
 });

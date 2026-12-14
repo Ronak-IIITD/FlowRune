@@ -18,13 +18,18 @@ Progress is tracked through working features and release gates. The previous
 - CVE-linked MegaVul acquisition pipeline and exploratory measured baseline.
 - Python matrix, audit, package, ML and browser checks in CI.
 
+The web proxy enforces per-session and process-wide scan limits, cancels
+disconnected uploads and returns retry guidance. Workers start without server
+environment variables. See [security boundaries](../SECURITY.md) for the
+remaining deployment requirements.
+
 ## Remaining release gates
 
 - Independent manual review of corpus labels, hard negatives and an untouched
   holdout for detector/model promotion. Current ML recall is insufficient.
 - Production model inference and hybrid prioritization.
-- Public deployment isolation and abuse controls, distribution-license decision
-  and release acceptance review.
+- Local beta release review and verification of third-party obligations.
+- Additional isolation and abuse controls before public hosting.
 - Roadmap work includes additional languages, expanded CWE coverage,
   bounded repository fetching and interprocedural analysis.
 
@@ -51,12 +56,13 @@ Progress is tracked through working features and release gates. The previous
    Never execute project code. Reuse the existing scanner and JSON/SARIF reports;
    verify commit identity, cleanup, refusal cases and a reproducible real-repo
    demonstration before enabling the delivery surface.
-4. **Prepare a beta.** Resolve the owner's distribution-license decision and
-   upstream obligations; document actual supported behavior and measured
-   limitations. Complete deployment filesystem/network isolation, per-client
-   rate/concurrency controls, cancellation/cleanup and retention verification,
-   private security reporting and abuse tests before public hosting. Review the
-   release artifacts and verify CI for the exact release revision.
+4. **Prepare a beta.** Target the local CLI and private dashboard. Verify the
+   [MIT license](../LICENSE) in both distributions, review third-party
+   obligations and document supported behavior and measured limitations.
+   Review the release artifacts and verify CI for the exact release revision.
+   Public hosting additionally requires filesystem and network isolation,
+   shared rate limits across instances and sign-in, cancellation and retention
+   checks, private security reporting and abuse tests.
 
 ## Delivered scanner
 

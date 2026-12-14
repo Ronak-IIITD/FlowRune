@@ -36,6 +36,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <span>
             FlowRune <b aria-hidden="true">/</b> Experimental static analysis
           </span>
+          <a href="/licenses/dashboard.txt" target="_blank" rel="noopener noreferrer">
+            Third-party notices
+          </a>
         </footer>
       </body>
     </html>

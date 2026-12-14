@@ -84,6 +84,11 @@
 .tw-footer svg {
   color: var(--accent);
 }
+.tw-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .tw-footer b {
   font-weight: 400;
 }

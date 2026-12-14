@@ -24,6 +24,7 @@ export default function Header({ signedIn }: { signedIn: boolean }) {
           FlowRune
         </Link>
         <nav className="tw-navigation" aria-label="Main">
+          {home && !signedIn && <a href="#research">Model lab</a>}
           {signedIn && (
             <Link href="/workspace" aria-current={workspace ? "page" : undefined}>
               Scan workspace
