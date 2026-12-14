@@ -326,6 +326,28 @@ and SHA-256 checksums. A maintainer reviews the draft and the project's distribu
 permissions before publication. Re-running a tag workflow can refresh a draft's assets.
 The release job rejects changes to an already published release.
 
+### Try a local build
+
+Download the distributions artifact from the selected successful CI run.
+Extract it into a new directory. With the wheel, source archive and
+`SHA256SUMS` together, run the following on Linux.
+
+```sh
+sha256sum --check --strict SHA256SUMS
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python ./*.whl
+.venv/bin/flowrune --version
+tar -xzf flowrune_core-0.1.0.tar.gz
+cd flowrune_core-0.1.0
+./start.sh
+```
+
+Stop if a checksum fails. The wheel provides the CLI. The source archive
+includes the private dashboard and needs the tools listed above. Keep the
+previous build in a separate directory. To roll back, stop the dashboard
+with Ctrl+C and launch the previous build from its own directory. Save any
+drafts and reports you need before restarting.
+
 ## Verify
 
 ```sh
@@ -381,9 +403,15 @@ four offline baselines with reproducible JSON artifacts.
 FlowRune is an independent solo-developed project. The earlier benchmark
 description is unverified historical reference material. The implementation and
 experiments here use their own versioned source and recorded corpus provenance.
-External data attribution and upstream license information are recorded in
-docs/evaluation/data-sources.md. A distribution license for FlowRune remains an
-owner decision before publication.
+
+## License
+
+FlowRune’s original code and documentation are available under the
+[MIT License](LICENSE). Keep the copyright and permission notice with copies.
+Third-party materials retain their own terms. See the bundled notices for
+[CodeMirror](apps/web/public/licenses/codemirror-javascript.txt) and
+[Geist](apps/web/public/licenses/geist-font.txt), and the
+[evaluation data sources](docs/evaluation/data-sources.md).
 
 ## Next milestones
 
