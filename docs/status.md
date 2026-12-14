@@ -18,6 +18,11 @@ Progress is tracked through working features and release gates. The previous
 - CVE-linked MegaVul acquisition pipeline and exploratory measured baseline.
 - Python matrix, audit, package, ML and browser checks in CI.
 
+The web proxy enforces per-session and process-wide scan limits, cancels
+disconnected uploads and returns retry guidance. Workers start without server
+environment variables. See [security boundaries](../SECURITY.md) for the
+remaining deployment requirements.
+
 ## Remaining release gates
 
 - Independent manual review of corpus labels, hard negatives and an untouched
@@ -53,8 +58,9 @@ Progress is tracked through working features and release gates. The previous
    demonstration before enabling the delivery surface.
 4. **Prepare a beta.** Resolve the owner's distribution-license decision and
    upstream obligations; document actual supported behavior and measured
-   limitations. Complete deployment filesystem/network isolation, per-client
-   rate/concurrency controls, cancellation/cleanup and retention verification,
+   limitations. Complete deployment filesystem/network isolation,
+   shared rate limits across instances and sign-in, cancellation/cleanup
+   and retention verification,
    private security reporting and abuse tests before public hosting. Review the
    release artifacts and verify CI for the exact release revision.
 

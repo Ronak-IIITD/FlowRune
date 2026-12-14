@@ -166,6 +166,23 @@ def test_documented_routes_and_capabilities() -> None:
     assert "413" in spec["responses"]
 
 
+def test_worker_does_not_inherit_server_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    create_process = asyncio.create_subprocess_exec
+    monkeypatch.setenv("FLOWRUNE_WORKSPACE_KEY", "private-server-setting")
+    monkeypatch.setenv("UNRELATED_SERVER_VARIABLE", "private-server-setting")
+    observed = []
+
+    async def spawn(*args, **kwargs):
+        observed.append((kwargs.get("env"), kwargs.get("cwd"), "-B" in args))
+        return await create_process(*args, **kwargs)
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", spawn)
+    response = client.post(ENDPOINT, json={"language": "python", "code": "value = 1"})
+    assert response.status_code == 200
+    assert observed == [({}, "/", True)]
+    assert "private-server-setting" not in response.text
+
+
 def test_failed_worker_returns_transient_error_and_recovers(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
+import { ScanBudget } from "@/lib/scan-budget";
 import { isWorkspaceSession, sessionCookie } from "@/lib/workspace-session";
 
 export const runtime = "nodejs";
+const budget = new ScanBudget();
 const MAX_BODY = 256 * 1024;
 const error = (status: number, code: string, message: string) =>
   Response.json(
@@ -10,26 +12,47 @@ const error = (status: number, code: string, message: string) =>
   );
 
 export async function POST(request: NextRequest) {
-  if (!isWorkspaceSession(request.cookies.get(sessionCookie)?.value)) {
+  const session = request.cookies.get(sessionCookie)?.value;
+  if (!session || !isWorkspaceSession(session)) {
     return error(401, "AUTH_REQUIRED", "Sign in to the workspace to scan source code.");
   }
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json"
   )
     return error(415, "INVALID_INPUT", "Use application/json.");
+  const admission = budget.acquire(session);
+  if (!admission.release) {
+    const response = error(
+      429,
+      "RATE_LIMITED",
+      `Scan limit reached. Try again in ${admission.retry} ${admission.retry === 1 ? "second" : "seconds"}.`,
+    );
+    response.headers.set("retry-after", String(admission.retry));
+    return response;
+  }
+  try {
+    return await forward(request);
+  } finally {
+    admission.release();
+  }
+}
+
+async function forward(request: NextRequest) {
   const body = request.body?.getReader();
   if (!body) return error(422, "INVALID_INPUT", "A JSON body is required.");
   const deadline = AbortSignal.timeout(5000);
   const chunks: Uint8Array[] = [];
   let length = 0;
   const abort = () => {
-    void body.cancel();
+    void body.cancel().catch(() => {});
   };
+  request.signal.addEventListener("abort", abort, { once: true });
   deadline.addEventListener("abort", abort, { once: true });
   try {
     request.signal.throwIfAborted();
     while (true) {
       const { done, value } = await body.read();
+      request.signal.throwIfAborted();
       if (deadline.aborted) return error(408, "INVALID_INPUT", "Request timed out.");
       if (done) break;
       length += value.length;
@@ -62,6 +85,7 @@ export async function POST(request: NextRequest) {
       "The scanner is unavailable. Check that the API is running.",
     );
   } finally {
+    request.signal.removeEventListener("abort", abort);
     deadline.removeEventListener("abort", abort);
     body.releaseLock();
   }

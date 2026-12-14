@@ -38,6 +38,13 @@ key invalidates previous sessions. Run the web app and scanner on loopback for
 local use. For an HTTPS environment, set `FLOWRUNE_SECURE_COOKIES=1` to require
 HTTPS for the session cookie.
 
+The web scan proxy accepts one active request per signed session and two per
+web process. Over a rolling minute it admits up to 30 requests per session and
+120 per process. Authenticated JSON submissions count even if validation fails.
+On a proxy limit, wait for the number of seconds in the HTTP 429
+`Retry-After` header before retrying. These local limits reset on restart.
+Direct calls to the private Python API bypass the proxy.
+
 ### Local pre-push checks
 
 Enable this repository's hooks once per clone with `git config --local core.hooksPath .githooks`.
