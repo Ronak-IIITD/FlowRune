@@ -340,6 +340,29 @@ fixtures are regression tests, not independent accuracy measurements.
 See [implementation status](docs/status.md), [coverage](docs/coverage.md),
 [security policy](SECURITY.md), and [contribution notes](CONTRIBUTING.md).
 
+### Detection reliability
+
+Run the offline suite from the repository root with
+`uv run --locked python -m scripts.datasets.detection_reliability`.
+It parses the checked-in fixtures without executing them. Exit code 1 indicates
+a regression. CI saves the JSON as `detection-reliability.json` in each Python
+test report artifact.
+
+The five experimental rules share 12 expected findings, 11 negative controls
+and two cases where analysis is limited. The report counts these expectations
+by rule. A pass requires the expected finding count, rule, CWE, source and sink
+lines, and diagnostics. The two limited cases must preserve their warnings.
+Four malformed inputs must fail parsing and are scored separately by language.
+A passing run measures agreement with these development fixtures only.
+
+The Python tests reuse the same expectations for installed CLI JSON and the
+snippet API, check SARIF evidence and warnings, and require both positive and
+negative controls for every registered rule. Add new fixture expectations in
+`scripts/datasets/detection_reliability.py` and review any changed lines or
+warnings against the source. Browser tests exercise the dashboard against
+the running API, including the transition from limited analysis to a negative
+control to a parse error.
+
 ## Offline ML research
 
 The [Juliet Java CWE-89 workflow](docs/evaluation/juliet-java-cwe89.md) verifies

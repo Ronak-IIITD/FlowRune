@@ -85,3 +85,34 @@ test("real Python CWE-22 shows keyword file-read evidence and guidance, never SQ
     ),
   );
 });
+
+test("scan results distinguish skipped paths, negative controls and parse errors", async ({
+  page,
+}) => {
+  await signInToWorkspace(page);
+  await page.getByRole("combobox", { name: "Language" }).selectOption("python");
+  const editor = page.getByRole("textbox", { name: "Python source code" });
+  const scan = page.getByRole("button", { name: "Scan Python", exact: true });
+  const clean = page.getByRole("heading", { name: "No supported vulnerability paths found" });
+  const limited = page.getByRole("heading", { name: "Some paths need review" });
+  const fixture = (name: string) =>
+    readFileSync(resolvePath(__dirname, "../../../fixtures/flask-paths", name), "utf8");
+
+  await editor.fill(fixture("fixed_selection.py"));
+  await scan.click();
+  await expect(limited).toBeVisible();
+  await expect(page.getByText("UNSUPPORTED_FLOW", { exact: true })).toBeVisible();
+  await expect(clean).toHaveCount(0);
+
+  await editor.fill(fixture("fixed_read.py"));
+  await scan.click();
+  await expect(clean).toBeVisible();
+  await expect(limited).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Diagnostics" })).toHaveCount(0);
+
+  await editor.fill("def broken(:");
+  await scan.click();
+  await expect(page.getByRole("heading", { name: "Analysis needs attention" })).toBeVisible();
+  await expect(page.getByText("PARSE_ERROR", { exact: true })).toBeVisible();
+  await expect(clean).toHaveCount(0);
+});

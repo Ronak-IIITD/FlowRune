@@ -19,6 +19,7 @@ class Pair(NamedTuple):
     rule: str
     source_line: int
     sink_line: int
+    cwe: str = "CWE-89"
 
     @property
     def path(self) -> str:
@@ -26,6 +27,15 @@ class Pair(NamedTuple):
 
 
 PAIRS = (
+    Pair(
+        "flask-paths/untrusted_read.py",
+        "flask-paths/fixed_read.py",
+        "service/files",
+        "python.filesystem.untrusted-read-path",
+        7,
+        9,
+        "CWE-22",
+    ),
     Pair(
         "java/Vulnerable.java",
         "java/Safe.java",
@@ -175,7 +185,7 @@ def test_project_golden_findings_and_sarif_parity(project: Path) -> None:
     assert set(findings) == {pair.path for pair in PAIRS}
     for pair in PAIRS:
         finding = findings[pair.path]
-        assert finding.rule_id == pair.rule and finding.cwe == ["CWE-89"]
+        assert finding.rule_id == pair.rule and finding.cwe == [pair.cwe]
         assert finding.evidence_level == "heuristic_candidate"
         assert finding.evidence.source.start_line == pair.source_line
         assert finding.evidence.sink.start_line == pair.sink_line
