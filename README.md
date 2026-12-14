@@ -9,6 +9,9 @@ source locations from input to the operation. The CLI and snippet API share a
 versioned JSON contract.
 Scans run offline and submitted code is never executed.
 
+[Download v0.1.0](https://github.com/Ronak-IIITD/FlowRune/releases/tag/v0.1.0)
+· [Release notes](CHANGELOG.md) · [Local installation](#try-a-local-build)
+
 ## Open the dashboard
 
 From the repository root, run:
@@ -27,6 +30,9 @@ clean result for the selected rule. The dashboard includes diagnostics, coverage
 details, and JSON copy and export. **Coverage & methods** opens in a separate tab
 from the workspace, leaving your draft in its original tab. Drafts are kept only
 in memory. Stop both local servers with Ctrl+C.
+The homepage model lab compares recorded results from the Juliet and MegaVul
+Java research reports. The dashboard does not run ML on submitted snippets.
+
 The launch script installs the locked API and web dependencies as needed.
 It requires uv, Node.js 22 or later, and [Bun](https://bun.com/) 1.4.4 or later.
 The dashboard toolchain is verified on Linux x64.

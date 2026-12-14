@@ -1,0 +1,120 @@
+.release-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 36px clamp(44px, 8vw, 110px);
+  align-items: center;
+  padding-block: clamp(52px, 7vw, 96px);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 100px;
+}
+.release-guide h2 {
+  margin: 14px 0 20px;
+  max-width: 15ch;
+  font-size: clamp(34px, 4.5vw, 64px);
+  line-height: 1.04;
+  font-weight: 590;
+  letter-spacing: -0.055em;
+}
+.release-guide p:not(.public-kicker) {
+  color: var(--secondary);
+  line-height: 1.65;
+  margin: 12px 0;
+  max-width: 54ch;
+}
+.release-guide a {
+  margin-top: 12px;
+}
+.lab-panel {
+  background: linear-gradient(155deg, #172824, var(--panel) 45%);
+  padding: clamp(18px, 3vw, 38px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 16px 44px #0002;
+}
+.lab-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 14px;
+}
+.lab-controls label {
+  min-width: 0;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.lab-controls select {
+  width: 100%;
+  display: block;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  background: var(--bg);
+  font: inherit;
+  color: var(--text);
+}
+.lab-total,
+.lab-summary,
+.lab-measure small {
+  font: 13px/1.6 var(--mono);
+  color: var(--muted);
+}
+.lab-total {
+  margin: 20px 0;
+}
+.lab-summary {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  color: var(--secondary);
+}
+.lab-measure {
+  margin: 18px 0;
+}
+.lab-measure > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lab-measure strong {
+  font: 600 16px var(--mono);
+}
+.lab-track {
+  background: var(--raised);
+  margin: 8px 0 4px;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.lab-track i {
+  display: block;
+  height: 100%;
+}
+.lab-panel p {
+  font-size: 14px;
+}
+.release-steps details {
+  border-bottom: 1px solid var(--line);
+  padding-block: 18px;
+}
+.release-steps summary {
+  font-size: clamp(17px, 1.6vw, 22px);
+  cursor: pointer;
+  font-weight: 540;
+}
+.release-steps summary::marker,
+.release-steps code {
+  color: var(--accent);
+}
+.release-steps code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 840px) {
+  .release-guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .lab-controls {
+    grid-template-columns: 1fr;
+  }
+}
