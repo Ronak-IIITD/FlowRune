@@ -226,3 +226,22 @@ An untouched, repository-disjoint corpus, broader safe code and framework
 coverage, additional human review, and a predeclared promotion threshold are
 still needed before any detector promotion. Observing this cohort's results
 makes it unsuitable as that independent final holdout.
+
+## Compare reviewed snapshots offline
+
+From the repository root, run the following with the locked environment.
+
+```sh
+uv run --locked python -m scripts.datasets.compare_flask_reports \
+  docs/evaluation/flask-python-reviewed-baseline.json \
+  docs/evaluation/flask-python-named-imports-report.json
+```
+
+Both inputs must match the checked-in approved manifest. The historical exploratory
+report has a different review state and hash and is rejected. The comparison
+uses case IDs regardless of order. Only changed rows appear in each difference
+section. Expect five diagnostic changes and zero outcome changes. Both snapshots
+have five early stops, zero scan failures, recall 0/2 and undefined precision.
+A failed case has a null match count in the differences and still contributes
+to the original end-to-end recall denominator. The tool compares recorded
+results offline without rechecking upstream source bytes or rerunning scans.
