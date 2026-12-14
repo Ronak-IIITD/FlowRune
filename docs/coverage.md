@@ -10,6 +10,10 @@
 
 Other planned CWE categories remain unsupported.
 
+The development workspace also offers optional [language identification](evaluation/language-identification.md)
+for these seven languages plus Rust, C# and PHP. This does not change the
+scanner matrix or select an adapter automatically.
+
 Rules `java.sql.concatenated-untrusted-input` (0.3.0),
 `python.sqlite.concatenated-input` (0.4.0),
 `javascript.sqlite.concatenated-argv` (0.2.0),

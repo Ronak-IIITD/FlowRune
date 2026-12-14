@@ -511,3 +511,31 @@ button.scan-submit:focus-visible {
     gap: 20px;
   }
 }
+.language-hint {
+  padding: 10px 0;
+  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.language-hint button {
+  font-size: 12px;
+}
+.language-hint output {
+  flex: 1 1 150px;
+}
+.language-hint details[open] {
+  width: 100%;
+}
+.language-hint summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+.language-hint p {
+  margin: 4px 0;
+}

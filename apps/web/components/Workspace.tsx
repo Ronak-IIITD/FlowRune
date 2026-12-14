@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import LanguageHint from "@/components/LanguageHint";
 import SourceEditor from "@/components/SourceEditor";
 import ScanResults from "@/components/ScanResults";
 import type { Location, ScanResult } from "@/lib/contracts";
@@ -36,6 +37,7 @@ function Icon({ name, size = 16 }: { name: keyof typeof paths; size?: number }) 
 }
 
 export default function Workspace() {
+  const [guess, setGuess] = useState<string | null>();
   const [language, setLanguage] = useState<Language>("java");
   const [drafts, setDrafts] = useState(() =>
     Object.fromEntries(languages.map((item) => [item, examples[item].vulnerable])),
@@ -64,6 +66,7 @@ export default function Workspace() {
   }, []);
 
   function setCode(value: string) {
+    setGuess(undefined);
     setDrafts((previous) => ({ ...previous, [language]: value }));
   }
 
@@ -149,6 +152,14 @@ export default function Workspace() {
           {language === "python" && <span>CWE-22</span>}
         </div>
       </section>
+      <LanguageHint
+        guess={guess}
+        onGuess={setGuess}
+        key={language}
+        code={code}
+        language={language}
+        disabled={busy || size > MAX_SOURCE}
+      />
       <div ref={workspace} className="workspace">
         <section className="panel source-panel" aria-labelledby="source-title">
           <div className="source-heading">
@@ -160,6 +171,7 @@ export default function Workspace() {
               disabled={busy}
               value={language}
               onChange={(event) => {
+                setGuess(undefined);
                 setLanguage(event.target.value as Language);
                 resetResults();
               }}

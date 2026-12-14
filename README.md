@@ -31,7 +31,13 @@ details, and JSON copy and export. **Coverage & methods** opens in a separate ta
 from the workspace, leaving your draft in its original tab. Drafts are kept only
 in memory. Stop both local servers with Ctrl+C.
 The homepage model lab compares recorded results from the Juliet and MegaVul
-Java research reports. The dashboard does not run ML on submitted snippets.
+Java research reports. The scanner does not use ML to generate findings.
+
+In the development workspace, **Identify language** optionally suggests a
+language for the current draft in your browser. It recognizes ten languages
+and can abstain. Java, Python, JavaScript and TypeScript have experimental
+scans. Go, C, C++, Rust, C# and PHP have identification only.
+See [measurements and limitations](docs/evaluation/language-identification.md).
 
 The launch script installs the locked API and web dependencies as needed.
 It requires uv, Node.js 22 or later, and [Bun](https://bun.com/) 1.4.4 or later.
@@ -101,7 +107,7 @@ print(result.model_dump_json(indent=2))
 default language is Java. Directory scans identify language by extension.
 Use `--language java`, `python`, `javascript` or `typescript` to narrow the scan.
 JavaScript extensions are `.js`, `.jsx` and `.mjs`. TypeScript extensions are
-`.ts`, `.tsx` and `.mts`. Production ML inference is disabled. Repository
+`.ts`, `.tsx` and `.mts`. ML vulnerability inference is disabled. Repository
 download remains on the roadmap.
 
 ## Local snippet API
